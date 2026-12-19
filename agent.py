@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from tools import TOOLS, run_tool
 
 load_dotenv()
-MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 SYSTEM = (
     "You are a support assistant. Use the tools for any order or customer facts. "
     "Never guess. If a tool says something was not found, tell the user honestly."
