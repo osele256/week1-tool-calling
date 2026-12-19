@@ -49,7 +49,45 @@ python -m pytest              # tests, no API key required
 If the default model is retired, set `GROQ_MODEL` in `.env` to another tool-capable Groq model.
 
 ## Example output
-<!-- Paste a screenshot or terminal output from your own run here -->
+Output from `python demo.py`:
+
+```text
+============================================================
+1. Known order (tool-grounded answer)
+USER: What's the status of order A123?
+============================================================
+>>> TOOL CALL: lookup_order_status({"order_id":"A123"})
+<<< TOOL RESULT: {'found': True, 'order_id': 'A123', 'status': 'Shipped', 'eta': '2026-12-22', 'carrier': 'DHL'}
+
+FINAL ANSWER: Your order **A123** has already shipped!
+- **Carrier:** DHL
+- **Estimated delivery:** 2026-12-22
+
+============================================================
+2. Unknown order (honest 'not found')
+USER: What's the status of order Z999?
+============================================================
+>>> TOOL CALL: lookup_order_status({"order_id":"Z999"})
+<<< TOOL RESULT: {'found': False, 'order_id': 'Z999', 'error': 'Order not found'}
+
+FINAL ANSWER: I'm sorry, but I couldn't find any record for order Z999.
+
+============================================================
+3. Chained tools (stretch goal)
+USER: Amina (amina@example.com) wants to know the status of all her orders.
+============================================================
+>>> TOOL CALL: lookup_customer({"email":"amina@example.com"})
+<<< TOOL RESULT: {'found': True, 'email': 'amina@example.com', 'name': 'Amina K.', 'tier': 'Gold', 'order_ids': ['A123', 'A125']}
+>>> TOOL CALL: lookup_order_status({"order_id":"A123"})
+<<< TOOL RESULT: {'found': True, 'order_id': 'A123', 'status': 'Shipped', 'eta': '2026-12-22', 'carrier': 'DHL'}
+>>> TOOL CALL: lookup_order_status({"order_id":"A125"})
+<<< TOOL RESULT: {'found': True, 'order_id': 'A125', 'status': 'Delivered', 'eta': '2026-12-10', 'carrier': 'FedEx'}
+
+FINAL ANSWER: Amina K.'s orders: A123 is Shipped via DHL (ETA 2026-12-22); A125 is Delivered via FedEx.
+```
+
+## Experiment: vague vs specific tool descriptions
+`experiment.py` asks the same questions with specific and deliberately vague tool descriptions. On these simple questions the model chose the same tool with the same arguments both times, and answered "2 + 2" directly with no tool call. Vague descriptions may matter more when many similar tools exist.
 
 ## Reliability
 - Tool arguments from the model are parsed defensively: bad JSON, unknown tool names or wrong
@@ -58,7 +96,7 @@ If the default model is retired, set `GROQ_MODEL` in `.env` to another tool-capa
 - A max-step guard stops runaway tool-call loops.
 
 ## What I learned
-- The tool **description** is what the model reads to decide when to call it; specific descriptions work better than vague ones.
+- The tool **description** is what the model reads to decide when to call a tool. In my experiment, vague descriptions made no difference on simple questions, but they probably matter more with many similar tools.
 - Tool results go back as `tool` messages tied to the call's `id`.
 - An "unknown order" is handled by the tool returning `found: false`, so the model can report it honestly.
 - Response shapes differ between providers (Groq is OpenAI-style, Gemini uses function-call parts), so glue code is provider-specific.
