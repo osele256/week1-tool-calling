@@ -1,0 +1,62 @@
+{
+  "summary": {
+    "tickets": 3,
+    "category_accuracy": 0.667,
+    "avg_tools_per_ticket": 2.0,
+    "tickets_using_2plus_distinct_tools": 2,
+    "cap_hits": 0,
+    "escalations": 1,
+    "errors": 1,
+    "wrong": [
+      "T02 (expected billing, got unparsed)"
+    ],
+    "not_run": 0
+  },
+  "results": [
+    {
+      "id": "T02",
+      "subject": "Item arrived damaged",
+      "expected": "billing",
+      "category": "unparsed",
+      "correct": false,
+      "tools_called": [],
+      "reply": "",
+      "steps": 0,
+      "hit_cap": false,
+      "escalated": false,
+      "error": "API error 400: Error code: 400 - {'error': {'message': \"Parsing failed. The model generated output that could not be parsed. Please adjust your prompt. See 'failed_generation' for more details.\", 'type': 'invalid_request_error', 'code': 'output_parse_failed', 'failed_generation': ''}}"
+    },
+    {
+      "id": "T09",
+      "subject": "Where is order Z999?",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_customer",
+        "lookup_order_status"
+      ],
+      "reply": "Hello, we couldn\u2019t locate any record for order Z999. Could you please double\u2011check the order number or provide the email address you used when placing the order? Once we have the correct details, we\u2019ll be able to provide you with its current status.",
+      "steps": 4,
+      "hit_cap": false,
+      "escalated": false
+    },
+    {
+      "id": "T12",
+      "subject": "Everything is wrong",
+      "expected": "other",
+      "category": "other",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_customer",
+        "escalate_to_human"
+      ],
+      "reply": "Hi, we couldn\u2019t locate your order or account details. Could you please provide the order number and the email you used at checkout? That will help us resolve the issue promptly.",
+      "steps": 4,
+      "hit_cap": false,
+      "escalated": true
+    }
+  ]
+}

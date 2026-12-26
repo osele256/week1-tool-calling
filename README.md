@@ -32,7 +32,11 @@ Final natural-language answer
 | `agent.py`            | The loop: call model, run tools, send results back, retry on rate limits         |
 | `main.py`             | CLI for a single question                                                        |
 | `demo.py`             | Runs 3 scenarios back to back (known order, unknown order, chained tools)        |
-| `tests/test_tools.py` | 12 tests, including the agent loop with a fake model (no network or key needed)  |
+| `tests/test_tools.py` | 54 tests, including the agent loop with a fake model (no network or key needed)  |
+
+| `triage.py` | Triage system prompt, JSON output parsing, per-ticket runner |
+| `run_tickets.py` | Runs all tickets in `tickets.json`, prints a report and summary |
+| `tickets.json` | 12 hand-labelled sample tickets |
 
 ## Tools
 
@@ -56,6 +60,7 @@ If the default model is retired, set `GROQ_MODEL` in `.env` to another tool-capa
 ## Example output
 
 <!-- Paste a screenshot or terminal output from your own run here -->
+
 Output from `python demo.py`:
 
 ```text
@@ -91,8 +96,9 @@ FINAL ANSWER: Amina K.'s orders: A123 is Shipped via DHL (ETA 2026-12-22); A125 
 ```
 
 ## Experiment: vague vs specific tool descriptions
+
 `experiment.py` asks the same questions with specific and deliberately vague tool descriptions. On these simple questions the model chose the same tool with the same arguments both times, and answered "2 + 2" directly with no tool call. Vague descriptions may matter more when many similar tools exist.
- 9b7ba2589bc63af39a57ea63eb77d9fdff86f750
+9b7ba2589bc63af39a57ea63eb77d9fdff86f750
 
 ## Reliability
 
@@ -105,7 +111,7 @@ FINAL ANSWER: Amina K.'s orders: A123 is Shipped via DHL (ETA 2026-12-22); A125 
 
 - The tool **description** is what the model reads to decide when to call it; specific descriptions work better than vague ones.
 - The tool **description** is what the model reads to decide when to call a tool. In my experiment, vague descriptions made no difference on simple questions, but they probably matter more with many similar tools.
- 9b7ba2589bc63af39a57ea63eb77d9fdff86f750
+  9b7ba2589bc63af39a57ea63eb77d9fdff86f750
 - Tool results go back as `tool` messages tied to the call's `id`.
 - An "unknown order" is handled by the tool returning `found: false`, so the model can report it honestly.
 - Response shapes differ between providers (Groq is OpenAI-style, Gemini uses function-call parts), so glue code is provider-specific.
@@ -155,11 +161,29 @@ python -m pytest                       # tests, no API key required
 
 ### Results
 
-_Run `python run_tickets.py` and replace this line with the SUMMARY it prints (accuracy, average tools per ticket, cap hits, escalations)._
+Hand-labelled set of 12 tickets (`tickets.json`). One run per row, and LLM output varies between runs.
+
+| Run                                       | Category accuracy | Avg tools / ticket | Notes                                                                                                                  |
+| ----------------------------------------- | ----------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Before prompt fix (`results_before.json`) | 10/12 (83%)       | 2.67               | Wrong: T02, T12                                                                                                        |
+| After prompt fix (`results_after.json`)   | 11/12 (92%)       | 2.33               | The one miss (T03) was a Groq API parse error, not a wrong answer. Rerunning T03 alone passed (`results_t03.json`)     |
+| Live demo, 3 tickets (`demo_run.json`)    | 2/3               | 2.0                | T02 hit Groq's `output_parse_failed` error on 3 consecutive attempts (retries exhausted). T12 was escalated to a human |
+
+- The safety cap (5 rounds) was never reached in live runs. It is verified by tests: a fake model that never stops calling tools is cut off after 5 rounds and a warning is logged.
+- A final full rerun was blocked by Groq's free-tier rate limit. The agent now reads the API's wait time and stops the batch instead of recording fake failures.
+- Limits: 12 tickets and single runs, so these are not general accuracy figures.
+
+results_*.json and demo_run.json
 
 ### Before / after: fixing a wrong case
 
-_Describe one ticket the agent got wrong, what you changed in the prompt or a tool description, and the accuracy before and after._
+**Problem (T02, "Item arrived damaged"):** the agent passed only the ticket subject to `classify_ticket_category`. The classifier saw "arrive" and returned `shipping`, and the agent trusted it, but the customer wanted their money back (`billing`).
+
+**Fix (system prompt):** pass the full ticket text (subject and body) to the classifier, make the model responsible for the final category, and treat money-back, charge and fee requests as billing. I also added rules for escalating unclear tickets and for never claiming actions the agent cannot take.
+
+**Result:** T02 is classified as billing in later runs, because the classifier now matches "money back".
+
+**Still not reliable:** escalation of confusing tickets. T12 was not escalated in the earlier full run but was in the later live demo, so the prompt helps but does not guarantee it. Some replies still invent details or make promises (for example a made-up gift-card page).
 
 ## Security
 
