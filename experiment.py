@@ -8,7 +8,9 @@ import copy
 import json
 
 from agent import MODEL, SYSTEM, make_client
-from tools import TOOLS
+from tools import TOOLS as ALL_TOOLS
+
+TOOLS = ALL_TOOLS[:2]  # the experiment compares descriptions of the two Week 1 tools
 
 VAGUE = copy.deepcopy(TOOLS)
 VAGUE[0]["function"]["description"] = "Gets data."

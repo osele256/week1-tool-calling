@@ -1,0 +1,98 @@
+[
+  {
+    "id": "T01",
+    "subject": "Where is my package?",
+    "body": "Order A123 was supposed to arrive already. Can you tell me where it is?",
+    "customer_email": "amina@example.com",
+    "order_id": "A123",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "T02",
+    "subject": "Item arrived damaged",
+    "body": "My order A125 arrived with a cracked screen. I want my money back.",
+    "customer_email": "amina@example.com",
+    "order_id": "A125",
+    "expected_category": "billing"
+  },
+  {
+    "id": "T03",
+    "subject": "Charged twice",
+    "body": "I see two charges on my card for order A124. Please fix this.",
+    "customer_email": "brian@example.com",
+    "order_id": "A124",
+    "expected_category": "billing"
+  },
+  {
+    "id": "T04",
+    "subject": "App crashes",
+    "body": "The app crashes every time I open my order history on my phone.",
+    "customer_email": "carol@example.com",
+    "order_id": null,
+    "expected_category": "bug"
+  },
+  {
+    "id": "T05",
+    "subject": "Says out for delivery, nothing here",
+    "body": "Tracking for A127 says out for delivery since this morning but nobody came.",
+    "customer_email": "david@example.com",
+    "order_id": "A127",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "T06",
+    "subject": "Gift cards?",
+    "body": "Do you sell gift cards? I could not find them on the site.",
+    "customer_email": "brian@example.com",
+    "order_id": null,
+    "expected_category": "other"
+  },
+  {
+    "id": "T07",
+    "subject": "Refund for cancelled order",
+    "body": "I cancelled order A126 last week. When will I get my refund?",
+    "customer_email": "carol@example.com",
+    "order_id": "A126",
+    "expected_category": "billing"
+  },
+  {
+    "id": "T08",
+    "subject": "Checkout button does nothing",
+    "body": "I click Pay now at checkout and nothing happens. I tried two browsers.",
+    "customer_email": "david@example.com",
+    "order_id": null,
+    "expected_category": "bug"
+  },
+  {
+    "id": "T09",
+    "subject": "Where is order Z999?",
+    "body": "I placed order Z999 and have heard nothing. Where is it?",
+    "customer_email": "nobody@example.com",
+    "order_id": "Z999",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "T10",
+    "subject": "Late delivery, want express fee back",
+    "body": "Order A125 arrived late but I paid extra for express shipping. I want that fee refunded.",
+    "customer_email": "amina@example.com",
+    "order_id": "A125",
+    "expected_category": "billing"
+  },
+  {
+    "id": "T11",
+    "subject": "Change my email address",
+    "body": "Please update the email on my account to brian.new@example.com.",
+    "customer_email": "brian@example.com",
+    "order_id": null,
+    "expected_category": "other"
+  },
+  {
+    "id": "T12",
+    "subject": "Everything is wrong",
+    "body": "I ordered something, maybe two things, I don't have the numbers. I think I was charged but also it hasn't come and the app is broken. Fix everything and tell me what happened.",
+    "customer_email": "unknown@example.com",
+    "order_id": null,
+    "expected_category": "other"
+  }
+]

@@ -1,7 +1,7 @@
 """One clean take for your screen recording: three scenarios back to back."""
 import time
 
-from agent import ask, make_client
+from agent import ask, make_client, setup_logging
 
 SCENARIOS = [
     ("1. Known order (tool-grounded answer)", "What's the status of order A123?"),
@@ -11,6 +11,7 @@ SCENARIOS = [
 ]
 
 if __name__ == "__main__":
+    setup_logging()
     client = make_client()
     for title, question in SCENARIOS:
         print("\n" + "=" * 60 + f"\n{title}\nUSER: {question}\n" + "=" * 60)
