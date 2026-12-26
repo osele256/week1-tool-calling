@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "tickets": 1,
+    "category_accuracy": 1.0,
+    "avg_tools_per_ticket": 4.0,
+    "tickets_using_2plus_distinct_tools": 1,
+    "cap_hits": 0,
+    "escalations": 0,
+    "errors": 0,
+    "wrong": []
+  },
+  "results": [
+    {
+      "id": "T03",
+      "subject": "Charged twice",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "check_refund_eligibility",
+        "lookup_order_status",
+        "lookup_customer"
+      ],
+      "reply": "Hi Brian, I see order A124 shows two charges. Since the order is still processing and not shipped, you\u2019re eligible for a full refund. We\u2019ll initiate the refund; it should appear on your card in a few days. Let me know if you\u2019d like to cancel the order or need further assistance.",
+      "steps": 5,
+      "hit_cap": false,
+      "escalated": false
+    }
+  ]
+}

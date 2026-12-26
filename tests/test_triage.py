@@ -246,3 +246,68 @@ def test_sample_tickets_are_well_formed():
     for t in TICKETS:
         assert {"id", "subject", "body", "customer_email", "order_id", "expected_category"} <= set(t)
         assert t["expected_category"] in {"billing", "shipping", "bug", "other"}
+
+
+# ---------- model-side parse failures are retried ----------
+class FlakyClient:
+    """Fails with the given exception `fail_times` times, then returns a normal reply."""
+    def __init__(self, exc, fail_times):
+        self.exc, self.fail_times, self.calls = exc, fail_times, 0
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    def _create(self, **kwargs):
+        self.calls += 1
+        if self.calls <= self.fail_times:
+            raise self.exc
+        return _reply(content="ok")
+
+
+def _parse_flake():
+    resp = httpx.Response(400, request=httpx.Request("POST", "http://test"))
+    return groq.BadRequestError(
+        "Error code: 400 - {'error': {'code': 'output_parse_failed'}}", response=resp, body=None)
+
+
+def test_output_parse_failed_is_retried_and_recovers(monkeypatch):
+    monkeypatch.setattr(agent.time, "sleep", lambda s: None)
+    client = FlakyClient(_parse_flake(), fail_times=1)
+    response = agent.call_model(client, [{"role": "user", "content": "hi"}])
+    assert response.choices[0].message.content == "ok" and client.calls == 2
+
+
+def test_output_parse_failed_gives_up_after_retries(monkeypatch):
+    monkeypatch.setattr(agent.time, "sleep", lambda s: None)
+    client = FlakyClient(_parse_flake(), fail_times=99)
+    with pytest.raises(RuntimeError, match="API error 400"):
+        agent.call_model(client, [{"role": "user", "content": "hi"}])
+    assert client.calls == 3
+
+
+# ---------- long rate limits stop instead of retrying pointlessly ----------
+def _rate_limit(retry_after=None):
+    headers = {"retry-after": str(retry_after)} if retry_after is not None else {}
+    resp = httpx.Response(429, headers=headers, request=httpx.Request("POST", "http://test"))
+    return groq.RateLimitError("Error code: 429 - rate limit", response=resp, body=None)
+
+
+def test_long_retry_after_stops_immediately():
+    client = RaisingClient(_rate_limit(retry_after=3600))
+    with pytest.raises(agent.RateLimited, match="3600"):
+        agent.call_model(client, [{"role": "user", "content": "hi"}])
+    assert client.calls == 1
+
+
+def test_short_retry_after_is_honoured(monkeypatch):
+    waits = []
+    monkeypatch.setattr(agent.time, "sleep", waits.append)
+    client = FlakyClient(_rate_limit(retry_after=5), fail_times=1)
+    agent.call_model(client, [{"role": "user", "content": "hi"}])
+    assert waits == [5.0] and client.calls == 2
+
+
+def test_run_all_stops_when_rate_limited():
+    from run_tickets import run_all as run_all_tickets
+    client = RaisingClient(_rate_limit(retry_after=3600))
+    results = run_all_tickets(TICKETS[:5], client, quiet=True)
+    assert len(results) == 1 and "Rate limit" in results[0]["error"]
+    assert client.calls == 1  # it did not keep hammering the API for the other 4 tickets

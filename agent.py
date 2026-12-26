@@ -45,19 +45,61 @@ def make_client():
     return Groq(api_key=key)
 
 
+class RateLimited(RuntimeError):
+    """The API is rate limiting us for longer than is worth retrying."""
+
+
+MAX_RETRY_WAIT = 30  # seconds; if the API asks us to wait longer, stop instead of retrying
+
+
+def _retry_after(exc, default: float) -> float:
+    """How long the API asks us to wait (Retry-After header), else a default backoff."""
+    try:
+        return float(exc.response.headers.get("retry-after"))
+    except (AttributeError, TypeError, ValueError):
+        return default
+
+
+MODEL_FLAKE_CODES = ("output_parse_failed", "tool_use_failed")
+
+
+def _is_model_flake(exc) -> bool:
+    """A 400 where the MODEL produced unparseable output. Unlike a normal bad request,
+    these are random and usually succeed on a retry."""
+    return exc.status_code == 400 and any(code in str(exc) for code in MODEL_FLAKE_CODES)
+
+
 def call_model(client, messages, model=MODEL, retries=3, tools=TOOLS):
-    """Call the API with exponential backoff on transient errors only."""
+    """Call the API, retrying transient errors (rate limits, connection drops, model parse flakes)."""
     from groq import APIConnectionError, APIStatusError, RateLimitError
+    last = None
     for attempt in range(retries):
         try:
             return client.chat.completions.create(
                 model=model, messages=messages, tools=tools, tool_choice="auto")
-        except (RateLimitError, APIConnectionError) as exc:  # transient: retry
+        except RateLimitError as exc:
+            last = exc
+            wait = _retry_after(exc, default=2 ** attempt)
+            if wait > MAX_RETRY_WAIT:  # e.g. a daily limit: retrying in seconds is pointless
+                raise RateLimited(f"Rate limit reached; the API asks to wait {wait:.0f}s. "
+                                  f"Try again later.") from exc
+            logger.warning(f"[retry] RateLimitError, waiting {wait:g}s")
+            time.sleep(wait)
+        except APIConnectionError as exc:
+            last = exc
             wait = 2 ** attempt
             logger.warning(f"[retry] {type(exc).__name__}, waiting {wait}s")
             time.sleep(wait)
-        except APIStatusError as exc:  # anything else (bad request, auth...): do not retry
+        except APIStatusError as exc:
+            last = exc
+            if _is_model_flake(exc) and attempt < retries - 1:  # model hiccup: retry
+                logger.warning(f"[retry] model produced unparseable output, attempt {attempt + 1}")
+                time.sleep(1)
+                continue
+            # anything else (real bad request, auth...): do not retry
             raise RuntimeError(f"API error {exc.status_code}: {exc.message}") from exc
+    if isinstance(last, RateLimitError):
+        raise RateLimited("Model call failed after retries (rate limited)")
     raise RuntimeError("Model call failed after retries")
 
 

@@ -8,7 +8,7 @@ import argparse
 import json
 import time
 
-from agent import make_client, setup_logging
+from agent import RateLimited, make_client, setup_logging
 from triage import triage_ticket
 
 
@@ -28,24 +28,37 @@ def summarise(results: list) -> dict:
     }
 
 
+def _error_result(ticket: dict, exc: Exception) -> dict:
+    return {"id": ticket["id"], "subject": ticket["subject"],
+            "expected": ticket.get("expected_category"), "category": "unparsed",
+            "correct": False, "tools_called": [], "reply": "", "steps": 0,
+            "hit_cap": False, "escalated": False, "error": str(exc)}
+
+
 def run_all(tickets: list, client, max_steps=5, pause=0.0, quiet=False) -> list:
+    """Run every ticket. One failing ticket is recorded and skipped; a long rate limit
+    stops the whole run (the remaining tickets are NOT run, so results are not polluted)."""
     results = []
     for ticket in tickets:
         if not quiet:
             print(f"\n{'=' * 70}\n{ticket['id']}: {ticket['subject']}\n{'=' * 70}")
+        stop = False
         try:
             r = triage_ticket(ticket, client=client, max_steps=max_steps)
-        except RuntimeError as exc:  # one failing ticket must not kill the whole run
-            r = {"id": ticket["id"], "subject": ticket["subject"],
-                 "expected": ticket.get("expected_category"), "category": "unparsed",
-                 "correct": False, "tools_called": [], "reply": "", "steps": 0,
-                 "hit_cap": False, "escalated": False, "error": str(exc)}
+        except RateLimited as exc:
+            r, stop = _error_result(ticket, exc), True
+        except RuntimeError as exc:
+            r = _error_result(ticket, exc)
         results.append(r)
         if not quiet:
             mark = {True: "OK", False: "WRONG", None: "-"}[r["correct"]]
+            if r.get("error"):
+                print(f"\nERROR:    {r['error']}")
             print(f"\nCATEGORY: {r['category']} (expected {r['expected']}) [{mark}]")
             print(f"TOOLS:    {', '.join(r['tools_called']) or 'none'}")
             print(f"REPLY:    {r['reply']}")
+        if stop:
+            break
         time.sleep(pause)
     return results
 
@@ -64,6 +77,10 @@ if __name__ == "__main__":
         tickets = [t for t in tickets if t["id"] in args.only]
     results = run_all(tickets, make_client(), max_steps=args.max_steps, pause=0.5)
     summary = summarise(results)
+    summary["not_run"] = len(tickets) - len(results)
+    if summary["not_run"]:
+        print(f"\n!!! STOPPED EARLY by a rate limit: {summary['not_run']} ticket(s) were NOT run. "
+              "These numbers are incomplete. Wait, then rerun.")
     print(f"\n{'=' * 70}\nSUMMARY\n{'=' * 70}")
     print(json.dumps(summary, indent=2))
     with open(args.out, "w", encoding="utf-8") as f:
