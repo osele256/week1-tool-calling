@@ -85,12 +85,23 @@ def escalate_to_human(reason: str) -> dict:
     return {"escalated": True, "queue": "human-support", "reason": reason.strip() or "no reason given"}
 
 
+def search_policy_docs(query: str, top_k: int = 3) -> dict:
+    """Retrieval as a tool: return the policy passages most relevant to the query."""
+    from rag import get_index  # imported here so tools.py stays light and rag.py can import freely
+    if not query.strip():
+        return {"found": False, "error": "Empty query"}
+    k = max(1, min(int(top_k), 5))
+    results = get_index().search(query, top_k=k)
+    return {"found": bool(results), "query": query, "results": results}
+
+
 AVAILABLE_TOOLS = {
     "lookup_order_status": lookup_order_status,
     "lookup_customer": lookup_customer,
     "classify_ticket_category": classify_ticket_category,
     "check_refund_eligibility": check_refund_eligibility,
     "escalate_to_human": escalate_to_human,
+    "search_policy_docs": search_policy_docs,
 }
 
 
@@ -121,6 +132,17 @@ TOOLS = [
           "Hand the ticket to a human agent. Use when the ticket is unclear, missing information "
           "that tools cannot provide, or you are not confident.",
           "reason", "Short explanation of why a human is needed"),
+    {"type": "function", "function": {
+        "name": "search_policy_docs",
+        "description": "Search the company policy documents (refunds, shipping, billing, escalation, "
+                       "accounts) and return the most relevant passages with their IDs. Call this before "
+                       "stating any policy rule, deadline, fee or timeline. Use a short, specific query "
+                       "such as 'refund window for delivered orders'.",
+        "parameters": {"type": "object",
+                       "properties": {
+                           "query": {"type": "string", "description": "The policy question to look up"},
+                           "top_k": {"type": "integer", "description": "Passages to return, 1 to 5 (default 3)"}},
+                       "required": ["query"]}}},
 ]
 _SCHEMAS = {t["function"]["name"]: t["function"]["parameters"] for t in TOOLS}
 
@@ -138,8 +160,11 @@ def _validate_args(name: str, args) -> str | None:
     if extra:
         return f"unexpected field(s): {', '.join(extra)}"
     for key, value in args.items():
-        if props[key]["type"] == "string" and not isinstance(value, str):
+        kind = props[key]["type"]
+        if kind == "string" and not isinstance(value, str):
             return f"field '{key}' must be a string"
+        if kind == "integer" and (not isinstance(value, int) or isinstance(value, bool)):
+            return f"field '{key}' must be an integer"
     return None
 
 

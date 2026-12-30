@@ -173,7 +173,7 @@ Hand-labelled set of 12 tickets (`tickets.json`). One run per row, and LLM outpu
 - A final full rerun was blocked by Groq's free-tier rate limit. The agent now reads the API's wait time and stops the batch instead of recording fake failures.
 - Limits: 12 tickets and single runs, so these are not general accuracy figures.
 
-results_*.json and demo_run.json
+results\_\*.json and demo_run.json
 
 ### Before / after: fixing a wrong case
 
@@ -184,6 +184,63 @@ results_*.json and demo_run.json
 **Result:** T02 is classified as billing in later runs, because the classifier now matches "money back".
 
 **Still not reliable:** escalation of confusing tickets. T12 was not escalated in the earlier full run but was in the later live demo, so the prompt helps but does not guarantee it. Some replies still invent details or make promises (for example a made-up gift-card page).
+
+## Week 3: RAG for policy-grounded replies
+
+The triage agent can now look up company policy instead of guessing. Retrieval is **a tool**
+(`search_policy_docs`) that the model chooses to call, inside the same multi-round loop from Week 2.
+
+```
+ticket -> model -> wants a policy rule? -> search_policy_docs(query) -> top passages + IDs
+              ^                                                              |
+              +---------------- passages go back as a tool message ---------+
+final JSON: {"category", "reply", "sources": ["refund_policy.txt#2"], "cannot_confirm": false}
+```
+
+### Knowledge base (`policies/`)
+
+Five short policy files with concrete rules: refunds, shipping, billing, escalation and accounts.
+Several topics are deliberately **not** covered (international shipping, gift cards, price matching)
+to test that the agent says "I cannot confirm" instead of inventing a rule.
+
+### How retrieval works (`rag.py`)
+
+1. `chunk_text` splits each file into chunks of at most 80 words (paragraphs kept whole, long ones
+   cut with overlap). Each chunk gets the document title prepended and an ID like `refund_policy.txt#2`.
+2. Every chunk is embedded **once**. Vectors are cached in `.cache/embeddings.json`, keyed by a
+   SHA-256 hash of the embedder name plus the chunk text, so unchanged chunks are never re-embedded,
+   and vectors from different models are never mixed.
+3. `search_policy_docs(query, top_k=3)` embeds the query and ranks chunks by cosine similarity.
+
+### Embedding backends
+
+| `EMBEDDING_BACKEND` | What it is                                | Notes                                                                         |
+| ------------------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
+| `hash` (default)    | Hashed character n-grams, no dependencies | Matches word shapes, **not meaning** ("money back" will not match "refund")   |
+| `local`             | `BAAI/bge-small-en-v1.5` via `fastembed`  | Real semantic embeddings on your machine, no API key. `pip install fastembed` |
+
+### Grounding checks
+
+- The prompt tells the agent to call `search_policy_docs` before stating any refund, deadline, fee or rule,
+  to base policy claims only on retrieved text, and to list the passage IDs it used in `sources`.
+- Code verifies citations: a cited ID that retrieval never returned is counted as a **fabricated citation**.
+- Tickets about topics with no policy must come back with `cannot_confirm: true`.
+
+### Run it
+
+```bash
+python run_tickets.py --tickets policy_tickets.json --out results_week3.json
+python run_tickets.py --tickets policy_tickets.json --only P01 P07 --show-chunks   # see retrieved text
+python -m pytest        # includes cache and retrieval tests, no API key needed
+```
+
+### Results
+
+_Run `python run_tickets.py --tickets policy_tickets.json --out results_week3.json` and replace this line with your SUMMARY numbers (tickets using retrieval, citation accuracy, cannot-confirm accuracy, unretrieved citations) and which embedding backend you used._
+
+### Limitations
+
+_Write what went wrong in your run: wrong citations, tickets where retrieval was skipped, replies that still invented a rule._
 
 ## Security
 

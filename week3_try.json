@@ -1,0 +1,86 @@
+{
+  "summary": {
+    "tickets": 2,
+    "category_accuracy": 0.5,
+    "avg_tools_per_ticket": 4.0,
+    "tickets_using_2plus_distinct_tools": 2,
+    "cap_hits": 1,
+    "escalations": 0,
+    "errors": 0,
+    "wrong": [
+      "P01 (expected billing, got unparsed)"
+    ],
+    "tickets_using_retrieval": 2,
+    "citation_accuracy": 0.0,
+    "cannot_confirm_accuracy": 1.0,
+    "unretrieved_citations": 0,
+    "wrong_citation": [
+      "P01"
+    ],
+    "wrong_cannot_confirm": [],
+    "not_run": 0
+  },
+  "results": [
+    {
+      "id": "P01",
+      "subject": "Can I still get a refund?",
+      "expected": "billing",
+      "category": "unparsed",
+      "correct": false,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "lookup_customer",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "reply": "Stopped: too many tool-call steps.",
+      "steps": 5,
+      "hit_cap": true,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "refund_policy.txt#2",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": false,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P07",
+      "subject": "Do you ship internationally?",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "lookup_customer",
+        "search_policy_docs",
+        "search_policy_docs"
+      ],
+      "reply": "Hi Brian, I\u2019m not certain we ship to Nairobi. I\u2019ll confirm our international shipping policy with a colleague and let you know the available options and delivery estimates. Thanks for your patience.",
+      "steps": 4,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "billing_policy.txt#2",
+        "refund_policy.txt#2",
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    }
+  ]
+}

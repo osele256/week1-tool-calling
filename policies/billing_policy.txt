@@ -1,0 +1,9 @@
+Billing Policy
+
+1. Duplicate charges. A customer who sees two charges for one order is usually seeing a temporary authorization hold. The hold disappears by itself within 3 to 5 business days.
+
+2. Billing review. If both charges are still there after 5 business days, a human agent opens a billing review. A billing review takes up to 10 business days.
+
+3. Payment methods. We accept major credit and debit cards and PayPal.
+
+4. Invoices. An invoice is emailed when an order is placed. A copy can be requested from a human agent at any time.

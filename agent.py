@@ -17,6 +17,17 @@ SYSTEM = (
 )
 
 logger = logging.getLogger("ticketpilot")
+SHOW_CHUNKS = False  # set True to print the retrieved passage text (handy for debugging citations)
+
+
+def _log_view(name, output) -> str:
+    """Keep log lines short: show retrieved passage IDs and scores instead of their full text."""
+    if name == "search_policy_docs" and isinstance(output, dict) and "results" in output:
+        line = "retrieved: " + ", ".join(f"{r['id']} ({r['score']})" for r in output["results"])
+        if SHOW_CHUNKS:
+            line += "".join(f"\n    [{r['id']}] {r['text']}" for r in output["results"])
+        return line
+    return str(output)
 
 
 def setup_logging(level=logging.INFO):
@@ -131,7 +142,7 @@ def run_agent(question, client=None, system=SYSTEM, tools=TOOLS, max_steps=5, ve
         for tc in msg.tool_calls:  # the model may request several tools in one round
             logger.info(f">>> TOOL CALL: {tc.function.name}({tc.function.arguments})")
             output = run_tool(tc.function.name, tc.function.arguments)
-            logger.info(f"<<< TOOL RESULT: {output}")
+            logger.info(f"<<< TOOL RESULT: {_log_view(tc.function.name, output)}")
             result.tool_calls.append({"name": tc.function.name,
                                       "arguments": tc.function.arguments, "result": output})
             messages.append({"role": "tool", "tool_call_id": tc.id,

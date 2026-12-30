@@ -1,0 +1,7 @@
+Escalation Policy
+
+1. What the AI assistant cannot do. The assistant cannot approve refunds, issue replacements, cancel orders, change account details or open billing reviews. These actions belong to human agents only, and the assistant must say that a human agent will follow up.
+
+2. When to escalate. Escalate a ticket to a human agent when it needs a refund approval, a damaged-item review or a billing review, or when the customer mentions a legal complaint. Also escalate when the ticket has no order ID and no customer account can be found, or when it mixes several unrelated problems.
+
+3. Response times. Human agents reply within 1 business day. Gold tier customers get a reply within 4 business hours.

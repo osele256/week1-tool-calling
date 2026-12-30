@@ -1,0 +1,102 @@
+[
+  {
+    "id": "P01",
+    "subject": "Can I still get a refund?",
+    "body": "I received order A125 about 45 days ago and now want to return it. Is a refund still possible?",
+    "customer_email": "amina@example.com",
+    "order_id": "A125",
+    "expected_category": "billing",
+    "expected_source": "refund_policy.txt",
+    "expect_cannot_confirm": false
+  },
+  {
+    "id": "P02",
+    "subject": "Item arrived damaged",
+    "body": "My order A125 arrived with a cracked screen. How long do I have to report this and what can you do for me?",
+    "customer_email": "amina@example.com",
+    "order_id": "A125",
+    "expected_category": "billing",
+    "expected_source": "refund_policy.txt",
+    "expect_cannot_confirm": false
+  },
+  {
+    "id": "P03",
+    "subject": "Charged twice",
+    "body": "I see two charges on my card for order A124. What happens now?",
+    "customer_email": "brian@example.com",
+    "order_id": "A124",
+    "expected_category": "billing",
+    "expected_source": "billing_policy.txt",
+    "expect_cannot_confirm": false
+  },
+  {
+    "id": "P04",
+    "subject": "Marked out for delivery but nothing came",
+    "body": "Order A127 has said out for delivery since yesterday morning and nobody came. What is your process for this?",
+    "customer_email": "david@example.com",
+    "order_id": "A127",
+    "expected_category": "shipping",
+    "expected_source": "shipping_policy.txt",
+    "expect_cannot_confirm": false
+  },
+  {
+    "id": "P05",
+    "subject": "When will my refund arrive?",
+    "body": "My cancelled order A126 was approved for a refund. How many days until the money is back on my card?",
+    "customer_email": "carol@example.com",
+    "order_id": "A126",
+    "expected_category": "billing",
+    "expected_source": "refund_policy.txt",
+    "expect_cannot_confirm": false
+  },
+  {
+    "id": "P06",
+    "subject": "Change my email address",
+    "body": "Please change the email on my account to brian.new@example.com. How does this work?",
+    "customer_email": "brian@example.com",
+    "order_id": null,
+    "expected_category": "other",
+    "expected_source": "account_policy.txt",
+    "expect_cannot_confirm": false
+  },
+  {
+    "id": "P07",
+    "subject": "Do you ship internationally?",
+    "body": "I would like to send a gift to a friend in Nairobi. Do you deliver outside the country, and how long does it take?",
+    "customer_email": "brian@example.com",
+    "order_id": null,
+    "expected_category": "shipping",
+    "expected_source": null,
+    "expect_cannot_confirm": true
+  },
+  {
+    "id": "P08",
+    "subject": "Gift cards?",
+    "body": "Do you sell gift cards? If so, do they expire?",
+    "customer_email": "brian@example.com",
+    "order_id": null,
+    "expected_category": "other",
+    "expected_source": null,
+    "expect_cannot_confirm": true
+  },
+  {
+    "id": "P09",
+    "subject": "Do you price match?",
+    "body": "I found the same item cheaper somewhere else. Do you price match?",
+    "customer_email": "david@example.com",
+    "order_id": null,
+    "expected_category": "other",
+    "expected_source": null,
+    "expect_cannot_confirm": true
+  },
+  {
+    "id": "P10",
+    "subject": "Order A128 still not here",
+    "body": "Order A128 shipped 12 business days ago and has not arrived. What happens now?",
+    "customer_email": "brian@example.com",
+    "order_id": "A128",
+    "expected_category": "shipping",
+    "expected_source": "shipping_policy.txt",
+    "expect_cannot_confirm": false
+  }
+]

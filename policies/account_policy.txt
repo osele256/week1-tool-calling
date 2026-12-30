@@ -1,0 +1,7 @@
+Account Policy
+
+1. Email changes. An email address change must be confirmed from the email address currently on file. Only a human agent can make the change.
+
+2. Passwords. Customers reset their own password with the Forgot password link on the login page. Support never asks for a password.
+
+3. Loyalty tiers. The tiers are Standard, Silver and Gold. A customer's tier is shown on their account.

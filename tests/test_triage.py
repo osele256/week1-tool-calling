@@ -311,3 +311,11 @@ def test_run_all_stops_when_rate_limited():
     results = run_all_tickets(TICKETS[:5], client, quiet=True)
     assert len(results) == 1 and "Rate limit" in results[0]["error"]
     assert client.calls == 1  # it did not keep hammering the API for the other 4 tickets
+
+
+def test_triage_default_cap_is_8_and_still_stops_a_runaway_agent():
+    from triage import DEFAULT_MAX_STEPS
+    endless = [_reply(tool_calls=[_call(f"c{i}", "lookup_customer", {"email": "unknown@example.com"})])
+               for i in range(20)]
+    r = triage_ticket(TICKETS[0], client=FakeClient(endless))
+    assert DEFAULT_MAX_STEPS == 8 and r["steps"] == 8 and r["hit_cap"]
