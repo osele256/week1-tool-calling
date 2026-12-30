@@ -1,0 +1,296 @@
+{
+  "summary": {
+    "tickets": 10,
+    "category_accuracy": 0.8,
+    "avg_tools_per_ticket": 3.0,
+    "tickets_using_2plus_distinct_tools": 9,
+    "cap_hits": 0,
+    "escalations": 0,
+    "errors": 0,
+    "wrong": [
+      "P02 (expected billing, got unparsed)",
+      "P09 (expected other, got billing)"
+    ],
+    "tickets_using_retrieval": 7,
+    "citation_accuracy": 0.571,
+    "cannot_confirm_accuracy": 1.0,
+    "unretrieved_citations": 0,
+    "wrong_citation": [
+      "P02",
+      "P04",
+      "P06"
+    ],
+    "wrong_cannot_confirm": [],
+    "not_run": 0
+  },
+  "results": [
+    {
+      "id": "P01",
+      "subject": "Can I still get a refund?",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "reply": "Hi Amina,\nUnfortunately, the refund window for delivered orders is only 30 days. Since your order was delivered 45 days ago, we cannot issue a refund. A human agent can review if a store credit may be offered.\n",
+      "steps": 4,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "refund_policy.txt#2",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "refund_policy.txt#1"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P02",
+      "subject": "Item arrived damaged",
+      "expected": "billing",
+      "category": "unparsed",
+      "correct": false,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status"
+      ],
+      "reply": "",
+      "steps": 3,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": false,
+      "retrieved_ids": [],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": false,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P03",
+      "subject": "Charged twice",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "reply": "Hi Brian,\nYour order A124 is still Processing and eligible for a full refund if cancelled before it ships. The two charges you see are likely temporary authorization holds that should disappear within 3\u20115 business days (Billing Policy). If they remain after that window, please let us know so a human agent can review. We\u2019ll keep you updated.\n",
+      "steps": 5,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "billing_policy.txt#2",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "billing_policy.txt#1"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P04",
+      "subject": "Marked out for delivery but nothing came",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "lookup_customer",
+        "lookup_order_status",
+        "classify_ticket_category"
+      ],
+      "reply": "Hi David,\nYour order A127 is currently out for delivery via UPS and is expected on 2026-12-18. Please check the UPS tracking link for the most up\u2011to\u2011date information. If you still haven\u2019t received your package by the ETA, let us know and we\u2019ll help you file a delivery claim with UPS.",
+      "steps": 4,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": false,
+      "retrieved_ids": [],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": false,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P05",
+      "subject": "When will my refund arrive?",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "reply": "Hello,\nYour refund for order A126 has been approved. According to our policy, it will be credited to the original payment method within 5\u20117 business days. If you have any further questions, a human agent will follow up.",
+      "steps": 3,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "refund_policy.txt#2",
+        "refund_policy.txt#3"
+      ],
+      "sources": [
+        "refund_policy.txt#3"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P06",
+      "subject": "Change my email address",
+      "expected": "other",
+      "category": "other",
+      "correct": true,
+      "tools_called": [
+        "lookup_customer"
+      ],
+      "reply": "Hi Brian, I\u2019ve located your account. To update your email address, please log in and go to Account Settings \u2192 Email. Enter the new address, confirm with the verification link we\u2019ll send you, and your account will be updated. If you have any trouble, let us know!",
+      "steps": 2,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": false,
+      "retrieved_ids": [],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": false,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P07",
+      "subject": "Do you ship internationally?",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "lookup_customer",
+        "search_policy_docs",
+        "search_policy_docs",
+        "classify_ticket_category"
+      ],
+      "reply": "Hi Brian,\nI\u2019m not able to confirm our exact international shipping policy from the documents. A human agent will review this and get back to you with details on delivery times and any fees for shipping to Nairobi. Thank you for reaching out!",
+      "steps": 5,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P08",
+      "subject": "Gift cards?",
+      "expected": "other",
+      "category": "other",
+      "correct": true,
+      "tools_called": [
+        "lookup_customer",
+        "search_policy_docs",
+        "classify_ticket_category"
+      ],
+      "reply": "Hi Brian,\nI\u2019m not sure whether we currently sell gift cards or their expiration policy. I\u2019ll check with a human agent and get back to you shortly.",
+      "steps": 4,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "account_policy.txt#1",
+        "billing_policy.txt#2",
+        "shipping_policy.txt#1"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P09",
+      "subject": "Do you price match?",
+      "expected": "other",
+      "category": "billing",
+      "correct": false,
+      "tools_called": [
+        "search_policy_docs",
+        "classify_ticket_category",
+        "search_policy_docs",
+        "lookup_customer"
+      ],
+      "reply": "Hi David, I\u2019m not certain we have a price\u2011match policy. I\u2019ll check with a human agent and get back to you soon.",
+      "steps": 5,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "billing_policy.txt#2",
+        "escalation_policy.txt#1",
+        "refund_policy.txt#1",
+        "refund_policy.txt#2"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P10",
+      "subject": "Order A128 still not here",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs",
+        "check_refund_eligibility"
+      ],
+      "reply": "Hi Brian,\nYour order A128 shipped 12 business days ago and has not arrived, so per our Shipping Policy it is considered lost. We can offer you a free replacement or a full refund, pending a human\u2011agent review. Please let us know which option you prefer and we\u2019ll proceed.",
+      "steps": 5,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "shipping_policy.txt#2"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    }
+  ]
+}

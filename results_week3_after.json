@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "tickets": 2,
+    "category_accuracy": 1.0,
+    "avg_tools_per_ticket": 4.0,
+    "tickets_using_2plus_distinct_tools": 2,
+    "cap_hits": 0,
+    "escalations": 0,
+    "errors": 0,
+    "wrong": [],
+    "tickets_using_retrieval": 2,
+    "citation_accuracy": 1.0,
+    "cannot_confirm_accuracy": 1.0,
+    "unretrieved_citations": 0,
+    "wrong_citation": [],
+    "wrong_cannot_confirm": [],
+    "not_run": 0
+  },
+  "results": [
+    {
+      "id": "P01",
+      "subject": "Can I still get a refund?",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "reply": "Hi,\nYour order was delivered 45 days ago. Our refund policy allows refunds only within 30 days of delivery, so a refund is no longer available. A human agent can review your case and may offer store credit instead.\n",
+      "steps": 5,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "refund_policy.txt#2",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "refund_policy.txt#1"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P07",
+      "subject": "Do you ship internationally?",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "search_policy_docs",
+        "classify_ticket_category",
+        "lookup_customer",
+        "search_policy_docs"
+      ],
+      "reply": "Hi Brian, thanks for reaching out. I\u2019m not certain we ship to Nairobi, so I\u2019ll check with a human agent and get back to you shortly.",
+      "steps": 5,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "billing_policy.txt#2",
+        "refund_policy.txt#2",
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    }
+  ]
+}
