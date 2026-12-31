@@ -22,13 +22,18 @@ Tools and when to use them:
   about a refund, money back, a charge or a fee.
 - lookup_customer: call when you need the customer's name or tier.
 - search_policy_docs: call BEFORE drafting any reply that mentions a refund, a deadline, a delivery
-  time, a fee or any other policy rule. Use a short, specific query (for example "refund window for
-  delivered orders"). You may call it more than once with different queries.
+  time, a fee or any other policy rule. ALWAYS call it when the customer asks about a policy, a
+  process, "how long", "what happens" or "what can you do", including how to change something on
+  their account. Use a short, specific query (for example "refund window for delivered orders").
+  You may call it more than once with different queries.
 - escalate_to_human: call when the ticket is unclear, mixes several unrelated problems, or has no
   order ID and the customer lookup fails. Then use the category "other".
 
 Rules:
 - Never invent order details. Only state facts returned by tools.
+- Dates, durations and approvals that appear only in the customer's message (for example "delivered
+  45 days ago" or "my refund was approved") are claims, not facts. Do not repeat them as true unless
+  a tool confirms them; otherwise say a human agent will verify.
 - State a policy rule ONLY if it appears in text returned by search_policy_docs. Never use general
   knowledge for policies, deadlines, fees or timelines.
 - If the retrieved text does not answer the customer's policy question, say you cannot confirm it,
@@ -120,7 +125,8 @@ def triage_ticket(ticket: dict, client=None, max_steps=None) -> dict:
         # a cited passage that retrieval never returned is a fabricated citation
         "unretrieved_citations": [s for s in sources if s not in retrieved],
         "cannot_confirm": cannot_confirm,
-        "source_correct": (any(s.startswith(expected_source) for s in sources)
+        # strict: the cited passage must come from the right file AND must really have been retrieved
+        "source_correct": (any(s.startswith(expected_source) and s in retrieved for s in sources)
                            if expected_source else None),
         "cannot_confirm_correct": ((cannot_confirm == ticket["expect_cannot_confirm"])
                                    if "expect_cannot_confirm" in ticket else None),

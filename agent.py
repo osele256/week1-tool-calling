@@ -123,6 +123,7 @@ def run_agent(question, client=None, system=SYSTEM, tools=TOOLS, max_steps=5, ve
     client = client or make_client()
     messages = [{"role": "system", "content": system}, {"role": "user", "content": question}]
     result = AgentResult()
+    nudged = False
     for step in range(1, max_steps + 1):
         result.steps = step
         response = call_model(client, messages, tools=tools)
@@ -131,6 +132,14 @@ def run_agent(question, client=None, system=SYSTEM, tools=TOOLS, max_steps=5, ve
             print(f"\n--- RAW MODEL RESPONSE (step {step}) ---")
             print(response.model_dump_json(indent=2))
         if not msg.tool_calls:  # a final, non-tool message: we are done
+            if not (msg.content or "").strip() and not nudged:
+                # The model sometimes ends with an empty message. Ask once more instead of
+                # accepting an empty answer.
+                nudged = True
+                logger.warning("[retry] the model returned an empty answer; asking once more")
+                messages.append({"role": "user",
+                                 "content": "Your last message was empty. Reply now with your final answer only."})
+                continue
             result.answer = msg.content or ""
             return result
         messages.append({

@@ -144,7 +144,8 @@ def test_safety_cap_stops_a_loop_that_never_ends_and_logs_warning(caplog):
 
 
 def test_model_returning_no_content_and_no_tools():
-    assert agent.run_agent("q", client=FakeClient([_reply(content=None)])).answer == ""
+    client = FakeClient([_reply(content=None), _reply(content="   ")])
+    assert agent.run_agent("q", client=client).answer.strip() == ""  # gives up after ONE nudge
 
 
 def test_malformed_tool_arguments_do_not_crash_the_loop():
@@ -319,3 +320,24 @@ def test_triage_default_cap_is_8_and_still_stops_a_runaway_agent():
                for i in range(20)]
     r = triage_ticket(TICKETS[0], client=FakeClient(endless))
     assert DEFAULT_MAX_STEPS == 8 and r["steps"] == 8 and r["hit_cap"]
+
+
+def test_empty_final_answer_is_nudged_once_and_recovers():
+    client = FakeClient([_reply(content=None), _reply(content='{"category": "billing", "reply": "ok"}')])
+    result = agent.run_agent("q", client=client)
+    assert "billing" in result.answer and result.steps == 2
+    assert client.seen[1][-1]["role"] == "user" and "empty" in client.seen[1][-1]["content"]
+
+
+def test_prompt_requires_search_for_process_questions_and_distrusts_customer_claims():
+    from triage import TRIAGE_SYSTEM
+    assert "ALWAYS call it when the customer asks about a policy" in TRIAGE_SYSTEM
+    assert "are claims, not facts" in TRIAGE_SYSTEM
+
+
+def test_citation_of_the_right_file_does_not_count_if_it_was_never_retrieved():
+    ticket = {"id": "X1", "subject": "s", "body": "b", "customer_email": "a@b.c", "order_id": None,
+              "expected_category": "billing", "expected_source": "refund_policy.txt"}
+    r = triage_ticket(ticket, client=FakeClient([
+        _reply(content='{"category": "billing", "reply": "x", "sources": ["refund_policy.txt#1"]}')]))
+    assert r["unretrieved_citations"] == ["refund_policy.txt#1"] and r["source_correct"] is False

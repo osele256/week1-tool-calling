@@ -1,0 +1,297 @@
+{
+  "summary": {
+    "tickets": 10,
+    "category_accuracy": 0.7,
+    "avg_tools_per_ticket": 2.6,
+    "tickets_using_2plus_distinct_tools": 6,
+    "cap_hits": 0,
+    "escalations": 0,
+    "errors": 1,
+    "wrong": [
+      "P02 (expected billing, got shipping)",
+      "P09 (expected other, got billing)",
+      "P10 (expected shipping, got unparsed)"
+    ],
+    "tickets_using_retrieval": 7,
+    "citation_accuracy": 0.833,
+    "cannot_confirm_accuracy": 1.0,
+    "unretrieved_citations": 1,
+    "wrong_citation": [
+      "P06"
+    ],
+    "wrong_cannot_confirm": [],
+    "not_run": 0
+  },
+  "results": [
+    {
+      "id": "P01",
+      "subject": "Can I still get a refund?",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [],
+      "reply": "Hi Amina, your order A125 was delivered on January 1, 2024. Our refund window is 30 days after delivery, so the request is outside the eligibility period. A human agent will review any possible exception.",
+      "steps": 1,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": false,
+      "retrieved_ids": [],
+      "sources": [
+        "refund_policy.txt#1"
+      ],
+      "unretrieved_citations": [
+        "refund_policy.txt#1"
+      ],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P02",
+      "subject": "Item arrived damaged",
+      "expected": "billing",
+      "category": "shipping",
+      "correct": false,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "lookup_customer",
+        "search_policy_docs"
+      ],
+      "reply": "Hi Amina, the policy says you can report a damaged item within 14 days of delivery. Please send a photo and our team will review it; you may receive a refund or a free replacement. A human agent will follow up shortly.",
+      "steps": 6,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "account_policy.txt#1",
+        "escalation_policy.txt#1",
+        "escalation_policy.txt#2",
+        "refund_policy.txt#1",
+        "refund_policy.txt#2"
+      ],
+      "sources": [
+        "refund_policy.txt#1"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P03",
+      "subject": "Charged twice",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs",
+        "lookup_customer"
+      ],
+      "reply": "Hi Brian,\n\nI see the duplicate charge is most likely an authorization hold that will disappear within 3\u20135 business days. Since order A124 hasn\u2019t shipped yet, we can cancel it and issue a full refund. Once the refund is approved, it will be returned to your card within 5\u20137 business days. Let me know if you\u2019d like us to cancel the order now.\n\nThanks!",
+      "steps": 6,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "refund_policy.txt#1",
+        "refund_policy.txt#3"
+      ],
+      "sources": [
+        "billing_policy.txt#1",
+        "refund_policy.txt#3"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P04",
+      "subject": "Marked out for delivery but nothing came",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "search_policy_docs",
+        "lookup_order_status",
+        "lookup_customer"
+      ],
+      "reply": "Hi David, I\u2019m sorry your package hasn\u2019t arrived. Since it\u2019s marked \u2018Out for delivery\u2019 and hasn\u2019t shown up by the next business day, we\u2019ll open an investigation with UPS and keep you updated. Please let us know if you see any new updates on the tracking link we emailed. Thank you for your patience.",
+      "steps": 4,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "shipping_policy.txt#1"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P05",
+      "subject": "When will my refund arrive?",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs",
+        "lookup_customer"
+      ],
+      "reply": "Hi Carol,\nYour refund for order A126 is eligible and has been approved. It will be credited to your original payment method within 5 to 7 business days. A human agent will confirm the exact date.\nThank you for your patience.",
+      "steps": 6,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "refund_policy.txt#2",
+        "refund_policy.txt#3"
+      ],
+      "sources": [
+        "refund_policy.txt#3"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P06",
+      "subject": "Change my email address",
+      "expected": "other",
+      "category": "other",
+      "correct": true,
+      "tools_called": [
+        "lookup_customer"
+      ],
+      "reply": "Hi Brian,\nI\u2019ve noted your request to update your email to brian.new@example.com. I\u2019ll forward this to our customer support team, and they\u2019ll guide you through the process.\nThanks for reaching out!",
+      "steps": 2,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": false,
+      "retrieved_ids": [],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": false,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P07",
+      "subject": "Do you ship internationally?",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "search_policy_docs",
+        "search_policy_docs",
+        "classify_ticket_category",
+        "search_policy_docs"
+      ],
+      "reply": "I\u2019m not certain if we ship to Nairobi. I\u2019ll check with a human agent and get back to you shortly.",
+      "steps": 5,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "billing_policy.txt#2",
+        "refund_policy.txt#2",
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P08",
+      "subject": "Gift cards?",
+      "expected": "other",
+      "category": "other",
+      "correct": true,
+      "tools_called": [
+        "search_policy_docs"
+      ],
+      "reply": "Hi, thanks for reaching out. I\u2019m afraid I don\u2019t have a policy on gift cards in my current data. A human agent will look into this for you shortly.",
+      "steps": 2,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "account_policy.txt#1",
+        "billing_policy.txt#2",
+        "refund_policy.txt#1"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P09",
+      "subject": "Do you price match?",
+      "expected": "other",
+      "category": "billing",
+      "correct": false,
+      "tools_called": [
+        "lookup_customer",
+        "search_policy_docs",
+        "classify_ticket_category"
+      ],
+      "reply": "Hi David,\nThanks for reaching out. To see if a price\u2011match can be applied, I\u2019ll need the order ID or the specific product details. A human agent will follow up once we have that information.",
+      "steps": 4,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "billing_policy.txt#2",
+        "refund_policy.txt#1"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P10",
+      "subject": "Order A128 still not here",
+      "expected": "shipping",
+      "category": "unparsed",
+      "correct": false,
+      "tools_called": [],
+      "reply": "",
+      "steps": 0,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": false,
+      "retrieved_ids": [],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": null,
+      "cannot_confirm_correct": null,
+      "error": "Rate limit reached; the API asks to wait 864s. Try again later."
+    }
+  ]
+}
