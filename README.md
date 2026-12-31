@@ -24,19 +24,18 @@ Model  --(returns tool_call: name + JSON args)-->  Your code runs the Python fun
 Final natural-language answer
 ```
 
-## Project layout
-
-| File                  | Purpose                                                                          |
-| --------------------- | -------------------------------------------------------------------------------- |
-| `tools.py`            | Tool functions, fake data (6 orders, 4 customers), JSON schemas, safe `run_tool` |
-| `agent.py`            | The loop: call model, run tools, send results back, retry on rate limits         |
-| `main.py`             | CLI for a single question                                                        |
-| `demo.py`             | Runs 3 scenarios back to back (known order, unknown order, chained tools)        |
-| `tests/test_tools.py` | 54 tests, including the agent loop with a fake model (no network or key needed)  |
-
-| `triage.py` | Triage system prompt, JSON output parsing, per-ticket runner |
-| `run_tickets.py` | Runs all tickets in `tickets.json`, prints a report and summary |
-| `tickets.json` | 12 hand-labelled sample tickets |
+| File                                  | Purpose                                                                                                               |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `tools.py`                            | All tools (order, customer, classifier, refund check, escalation, policy search), schemas, strict argument validation |
+| `agent.py`                            | Multi-round tool-calling loop, retries, rate-limit handling, safety cap                                               |
+| `triage.py`                           | Triage system prompt, JSON output parsing, per-ticket runner with citation checks                                     |
+| `rag.py`                              | Chunking, embeddings with an on-disk cache, cosine search                                                             |
+| `policies/`                           | The five policy documents the agent searches                                                                          |
+| `run_tickets.py`                      | Runs a ticket file through the agent, prints a report and summary                                                     |
+| `compare_runs.py`                     | Compares saved runs offline, with no API calls                                                                        |
+| `tickets.json`, `policy_tickets.json` | Hand-labelled sample tickets (Week 2 and Week 3)                                                                      |
+| `main.py`, `demo.py`, `experiment.py` | Week 1 single-question CLI, demo and tool-description experiment                                                      |
+| `tests/`                              | 89 tests, no API key needed                                                                                           |
 
 ## Tools
 
@@ -58,8 +57,6 @@ python -m pytest              # tests, no API key required
 If the default model is retired, set `GROQ_MODEL` in `.env` to another tool-capable Groq model.
 
 ## Example output
-
-<!-- Paste a screenshot or terminal output from your own run here -->
 
 Output from `python demo.py`:
 
@@ -98,7 +95,6 @@ FINAL ANSWER: Amina K.'s orders: A123 is Shipped via DHL (ETA 2026-12-22); A125 
 ## Experiment: vague vs specific tool descriptions
 
 `experiment.py` asks the same questions with specific and deliberately vague tool descriptions. On these simple questions the model chose the same tool with the same arguments both times, and answered "2 + 2" directly with no tool call. Vague descriptions may matter more when many similar tools exist.
-9b7ba2589bc63af39a57ea63eb77d9fdff86f750
 
 ## Reliability
 
@@ -109,9 +105,10 @@ FINAL ANSWER: Amina K.'s orders: A123 is Shipped via DHL (ETA 2026-12-22); A125 
 
 ## What I learned
 
-- The tool **description** is what the model reads to decide when to call it; specific descriptions work better than vague ones.
+- The tool **description** is what the model reads to decide when to call it;
+
 - The tool **description** is what the model reads to decide when to call a tool. In my experiment, vague descriptions made no difference on simple questions, but they probably matter more with many similar tools.
-  9b7ba2589bc63af39a57ea63eb77d9fdff86f750
+
 - Tool results go back as `tool` messages tied to the call's `id`.
 - An "unknown order" is handled by the tool returning `found: false`, so the model can report it honestly.
 - Response shapes differ between providers (Groq is OpenAI-style, Gemini uses function-call parts), so glue code is provider-specific.
@@ -172,8 +169,6 @@ Hand-labelled set of 12 tickets (`tickets.json`). One run per row, and LLM outpu
 - The safety cap (5 rounds) was never reached in live runs. It is verified by tests: a fake model that never stops calling tools is cut off after 5 rounds and a warning is logged.
 - A final full rerun was blocked by Groq's free-tier rate limit. The agent now reads the API's wait time and stops the batch instead of recording fake failures.
 - Limits: 12 tickets and single runs, so these are not general accuracy figures.
-
-results\_\*.json and demo_run.json
 
 ### Before / after: fixing a wrong case
 
@@ -236,11 +231,34 @@ python -m pytest        # includes cache and retrieval tests, no API key needed
 
 ### Results
 
-_Run `python run_tickets.py --tickets policy_tickets.json --out results_week3.json` and replace this line with your SUMMARY numbers (tickets using retrieval, citation accuracy, cannot-confirm accuracy, unretrieved citations) and which embedding backend you used._
+Hand-labelled set of 10 policy tickets (`policy_tickets.json`): 7 have a matching policy file, and 3 (international shipping, gift cards, price matching) are deliberately not covered by any document. Embedding backend: `hash` (lexical). Run 2 used the same code with a tightened prompt, plus a retry when the model returns an empty answer. LLM output varies between runs, so treat this as a small sample, not an accuracy benchmark.
+
+|                                                   | Run 1 (`results_week3_full.json`) | Run 2 (`results_week3_full_v2.json`)       |
+| ------------------------------------------------- | --------------------------------- | ------------------------------------------ |
+| Tickets completed                                 | 10/10                             | 9/10 (P10 hit Groq's free-tier rate limit) |
+| Category correct (completed)                      | 8/10                              | 7/9                                        |
+| Used policy search before replying                | 7/10                              | 7/10                                       |
+| Policy tickets with a correct, retrieved citation | 4/7                               | 4/6                                        |
+| "Cannot confirm" correct (completed)              | 10/10                             | 9/9                                        |
+| Fabricated citations (cited but never retrieved)  | 0                                 | 1 (P01)                                    |
+| Empty replies                                     | 1 (P02)                           | 0                                          |
+| Safety-cap hits                                   | 0                                 | 0                                          |
+
+Reproduce the comparison without any API calls: `python compare_runs.py results_week3_full.json results_week3_full_v2.json`
+
+- **Done-when checks:** refund tickets cite real rules (P03, P05); all three uncovered topics (P07, P08, P09) got an honest "cannot confirm" with no sources cited in both runs; the second run logged `0 embedded now, 10 loaded from cache`; retrieval ran before the reply on 7 tickets.
+- **Run 1 → run 2:** the empty-reply retry fixed P02, and P04 now searches before replying. But P01 got worse: it called no tools, invented a delivery date and cited a passage it never retrieved. The citation checker flagged it as a fabricated citation. Overall the prompt changes did not clearly improve the numbers.
+- **First live problem:** with a cap of 5 rounds, P01 stopped before answering, because the model calls tools one per round. The triage cap is now 8.
 
 ### Limitations
 
-_Write what went wrong in your run: wrong citations, tickets where retrieval was skipped, replies that still invented a rule._
+- Retrieval is a tool the model chooses to call, and the small free model sometimes skips it (P04 and P06 in run 1; P06 and P01 in run 2). Nothing forces it.
+- The agent sometimes repeats customer claims as facts (P05: "your refund has been approved"; P01: an invented delivery date).
+- The `hash` embedder matches word shapes, not meaning. For P01 it ranked the "cancelled orders" chunk above the 30-day rule. It still worked because 3 passages are retrieved.
+- The keyword classifier treats "price" as billing (P09). The P02 label (billing) is arguable, since the customer never asked for money back.
+- The mock order data has no real dates, so the agent cannot verify "delivered 45 days ago".
+- Groq's free tier rate-limited the final runs, so only one run per setup is recorded.
+- Next steps I did not do: force a retrieval step for policy-style tickets, try real semantic embeddings (`EMBEDDING_BACKEND=local`), and add many more labelled tickets.
 
 ## Security
 

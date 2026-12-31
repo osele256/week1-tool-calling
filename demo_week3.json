@@ -1,0 +1,78 @@
+{
+  "summary": {
+    "tickets": 2,
+    "category_accuracy": 1.0,
+    "avg_tools_per_ticket": 3.5,
+    "tickets_using_2plus_distinct_tools": 2,
+    "cap_hits": 0,
+    "escalations": 0,
+    "errors": 0,
+    "wrong": [],
+    "tickets_using_retrieval": 2,
+    "citation_accuracy": 1.0,
+    "cannot_confirm_accuracy": 1.0,
+    "unretrieved_citations": 0,
+    "wrong_citation": [],
+    "wrong_cannot_confirm": [],
+    "not_run": 0
+  },
+  "results": [
+    {
+      "id": "P03",
+      "subject": "Charged twice",
+      "expected": "billing",
+      "category": "billing",
+      "correct": true,
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_customer",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "reply": "Hi Brian, we see two charges on order A124. The second is likely a temporary authorization hold that should drop off within 3\u20135 business days. If it persists after that, a billing review will be opened. Because the order is still processing, you can cancel it for a full refund. A human agent will verify the status and let you know the next steps.",
+      "steps": 6,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "refund_policy.txt#2",
+        "refund_policy.txt#3"
+      ],
+      "sources": [
+        "billing_policy.txt#1"
+      ],
+      "unretrieved_citations": [],
+      "cannot_confirm": false,
+      "source_correct": true,
+      "cannot_confirm_correct": true
+    },
+    {
+      "id": "P07",
+      "subject": "Do you ship internationally?",
+      "expected": "shipping",
+      "category": "shipping",
+      "correct": true,
+      "tools_called": [
+        "search_policy_docs",
+        "lookup_customer"
+      ],
+      "reply": "Hi Brian, I\u2019m not able to confirm our international shipping policy right now. I\u2019ll have a human agent look into this and get back to you shortly.",
+      "steps": 3,
+      "hit_cap": false,
+      "escalated": false,
+      "retrieved": true,
+      "retrieved_ids": [
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [],
+      "unretrieved_citations": [],
+      "cannot_confirm": true,
+      "source_correct": null,
+      "cannot_confirm_correct": true
+    }
+  ]
+}
