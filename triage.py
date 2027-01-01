@@ -49,8 +49,11 @@ Rules:
   send replacements. Never say you have done or will do these things; say a human agent will follow up.
 - Keep the reply under 90 words and address the customer by name if you know it.
 - The category must be exactly one of: billing, shipping, bug, other.
+- Set "confidence" to "high" only when your tools and the retrieved policy clearly answer the ticket,
+  "medium" when they answer only part of it, and "low" when the ticket is vague, mixes several problems,
+  or your tools and the policy documents do not cover it.
 - Your final message must be ONLY a JSON object, no other text:
-  {"category": "<category>", "reply": "<draft reply>", "sources": ["<passage id>"], "cannot_confirm": false}"""
+  {"category": "<category>", "reply": "<draft reply>", "sources": ["<passage id>"], "cannot_confirm": false, "confidence": "<high|medium|low>"}"""
 
 
 def parse_final(text: str):
@@ -74,6 +77,13 @@ def ticket_to_prompt(ticket: dict) -> str:
             f"Order ID: {ticket.get('order_id') or 'none given'}\n"
             f"Subject: {ticket['subject']}\n"
             f"Body: {ticket['body']}")
+
+
+def _parse_args(raw):
+    try:
+        return json.loads(raw)
+    except (TypeError, json.JSONDecodeError):
+        return raw
 
 
 def _retrieved_ids(tool_calls: list) -> set:
@@ -103,6 +113,10 @@ def triage_ticket(ticket: dict, client=None, max_steps=None) -> dict:
         cannot_confirm = cannot_confirm.strip().lower() == "true"
     cannot_confirm = bool(cannot_confirm)
 
+    confidence = str(parsed.get("confidence", "")).strip().lower()
+    if confidence not in {"high", "medium", "low"}:
+        confidence = "unknown"
+
     tools_called = [c["name"] for c in result.tool_calls]
     retrieved = _retrieved_ids(result.tool_calls)
     expected = ticket.get("expected_category")
@@ -118,6 +132,9 @@ def triage_ticket(ticket: dict, client=None, max_steps=None) -> dict:
         "steps": result.steps,
         "hit_cap": result.hit_cap,
         "escalated": "escalate_to_human" in tools_called,
+        "confidence": confidence,
+        "tool_trace": [{"name": c["name"], "arguments": _parse_args(c["arguments"])}
+                       for c in result.tool_calls],
         # Week 3: retrieval and grounding
         "retrieved": "search_policy_docs" in tools_called,
         "retrieved_ids": sorted(retrieved),

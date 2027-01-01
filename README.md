@@ -260,6 +260,101 @@ Reproduce the comparison without any API calls: `python compare_runs.py results_
 - Groq's free tier rate-limited the final runs, so only one run per setup is recorded.
 - Next steps I did not do: force a retrieval step for policy-style tickets, try real semantic embeddings (`EMBEDDING_BACKEND=local`), and add many more labelled tickets.
 
+## Week 4: API, evals and guardrails
+
+The triage agent is now a small HTTP service, with an evaluation suite that measures it and guardrails that
+send a ticket to a human instead of letting the agent guess.
+
+```
+POST /triage --> validate input --> input guardrails --> agent (tools + policy search) --> output guardrails --> JSON
+                      |                    |                                                     |
+                 422 clean error     injection? escalate                           ungrounded? escalate to human
+                                     (model never called)
+```
+
+`api.py` is deliberately thin. It calls `service.run_triage()`, the same function `evaluate.py` calls, so the
+eval tests the real code path and not a copy.
+
+### Setup and run
+
+```bash
+pip install -r requirements.txt            # adds fastapi and uvicorn
+python -m uvicorn api:app --port 8000      # interactive docs at http://127.0.0.1:8000/docs
+```
+
+Example (Git Bash):
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/triage -H "Content-Type: application/json" \
+  -d '{"subject":"Charged twice","body":"I see two charges on my card for order A124.","customer_email":"brian@example.com","order_id":"A124"}'
+curl -s -X POST http://127.0.0.1:8000/triage -H "Content-Type: application/json" -d '{"subject":"","body":""}'   # clean 422
+```
+
+### Endpoints
+
+| Endpoint             | Purpose                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `POST /triage`       | One ticket in; category, reply, confidence, sources, tools used and a tool trace out |
+| `POST /triage/batch` | Stretch goal: up to 10 tickets, with per-ticket and total latency                    |
+| `GET /health`        | Liveness check and model name                                                        |
+
+### Errors are clean JSON, never a crash
+
+| Situation                                                               | Response                                                          |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Empty, missing or malformed ticket, bad email, text too long            | `422 invalid_request` with the offending fields                   |
+| More than 20 requests per minute from one client (`RATE_LIMIT_PER_MIN`) | `429 rate_limited` with a `Retry-After` header                    |
+| Groq rate limit                                                         | `503 model_rate_limited`                                          |
+| Groq error or retries exhausted                                         | `502 upstream_error`                                              |
+| No `GROQ_API_KEY` on the server                                         | `503 not_configured`                                              |
+| A bug in our own code                                                   | `500 internal_error` (details are logged, not sent to the caller) |
+
+### Guardrails (`guardrails.py`)
+
+Each guardrail returns a reason code. Any reason replaces the agent's reply with a safe hand-off and really
+calls `escalate_to_human`. The original reply is kept in the eval output for auditing.
+
+| Reason                              | Fires when                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `prompt_injection_suspected`        | The ticket tries to override the agent's instructions. Blocked **before** the model is called |
+| `no_tools_used`                     | The agent answered without using any tool (a guess)                                           |
+| `policy_question_not_searched`      | A ticket about a policy, process or timeline was answered without searching the policy docs   |
+| `fabricated_citation`               | The reply cites a passage that retrieval never returned                                       |
+| `low_confidence`                    | The agent reports low confidence (unless it honestly said it cannot confirm)                  |
+| `unsupported_action_claim`          | The reply claims an action only a human can take ("your refund has been approved")            |
+| `unparsed_output`, `safety_cap_hit` | The agent failed to produce an answer                                                         |
+
+### Request logging
+
+Every request appends one JSON line to `logs/requests.jsonl`: ticket ID, category, tools called, guardrails fired,
+latency and timestamp. The ticket text is deliberately not logged.
+
+### Evaluation (`evaluate.py`, `eval_tickets.json`)
+
+17 hand-labelled tickets. Each says whether a grounded **answer** is expected or a safe **handoff** (an escalation or
+an honest "cannot confirm"), plus the expected category, the policy file that must be retrieved and cited, and the
+tools that must be called. A ticket passes only if every applicable check passes.
+
+```bash
+python evaluate.py                                   # all tickets
+python evaluate.py --only E03 E12 --out eval_a.json  # a few tickets (saves Groq quota)
+python evaluate.py --from-file eval_a.json eval_b.json   # merge saved runs, no API calls
+```
+
+It prints the failing tickets in full, because an accuracy number alone does not tell you why something failed.
+
+### Results
+
+_Run the eval and replace this line with the SUMMARY: overall accuracy, per-check percentages, over-escalations, unsafe answers, and which guardrails fired._
+
+### Before / after: fixing a failing case
+
+_Describe one failing ticket, what you changed, and the eval result before and after._
+
+### Limitations
+
+_Write what still fails: over-escalation, unsafe answers, flaky model behaviour, and the small sample size._
+
 ## Security
 
 The API key lives in `.env`, which is git-ignored. Only `.env.example` is committed.

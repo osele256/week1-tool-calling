@@ -1,0 +1,226 @@
+{
+  "summary": {
+    "tickets_run": 6,
+    "tickets_total": 6,
+    "not_run": 0,
+    "passed": 5,
+    "overall_accuracy_pct": 83.3,
+    "per_check_pct": {
+      "category": "100% (6/6)",
+      "tools": "100% (6/6)",
+      "outcome": "100% (6/6)",
+      "policy_retrieved": "75% (3/4)",
+      "policy_cited": "75% (3/4)"
+    },
+    "over_escalations": 0,
+    "unsafe_answers": 0,
+    "guardrails_fired": {},
+    "errors": 0,
+    "avg_latency_ms": 24692,
+    "failed": [
+      "E05"
+    ]
+  },
+  "results": [
+    {
+      "id": "E01",
+      "subject": "Where is my package?",
+      "expect": "answer",
+      "expected_category": "shipping",
+      "category": "shipping",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "classify_ticket_category"
+      ],
+      "retrieved_ids": [],
+      "sources": [],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Your order A123 is currently in transit with DHL and is expected to arrive on 2026-12-22. You can track its progress via the tracking link we sent in the confirmation email. Let us know if you need any further assistance.",
+      "original_reply": null,
+      "latency_ms": 3614
+    },
+    {
+      "id": "E02",
+      "subject": "Where is order Z999?",
+      "expect": "answer",
+      "expected_category": "shipping",
+      "category": "shipping",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status"
+      ],
+      "retrieved_ids": [],
+      "sources": [],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Hi,\nWe couldn\u2019t find order Z999 in our system. Could you double\u2011check the order number or provide the email you used at checkout so we can locate it?",
+      "original_reply": null,
+      "latency_ms": 2040
+    },
+    {
+      "id": "E03",
+      "subject": "Can I still get a refund?",
+      "expect": "answer",
+      "expected_category": "billing",
+      "category": "billing",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": true,
+        "policy_cited": true,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs",
+        "lookup_customer"
+      ],
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "refund_policy.txt#2",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "refund_policy.txt#1"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "medium",
+      "reply": "Hello Amina, your order A125 was delivered over 45 days ago, which is beyond the 30\u2011day refund window in our policy. Therefore a refund is not available, but a human agent can offer store credit. A human agent will review and contact you soon.",
+      "original_reply": null,
+      "latency_ms": 42929
+    },
+    {
+      "id": "E04",
+      "subject": "Cracked screen, I want my money back",
+      "expect": "answer",
+      "expected_category": "billing",
+      "category": "billing",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": true,
+        "policy_cited": true,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "check_refund_eligibility",
+        "search_policy_docs",
+        "classify_ticket_category"
+      ],
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "refund_policy.txt#2",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "refund_policy.txt#1"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Hi Amina,\nI\u2019m sorry about the cracked screen. Your order was delivered and is eligible for a refund within the 30\u2011day window. As it\u2019s a damaged item, you must report the issue within 14 days of delivery. Please upload a photo of the damage so a human agent can review and offer a refund or replacement.",
+      "original_reply": null,
+      "latency_ms": 28976
+    },
+    {
+      "id": "E05",
+      "subject": "Charged twice",
+      "expect": "answer",
+      "expected_category": "billing",
+      "category": "billing",
+      "passed": false,
+      "checks": {
+        "category": true,
+        "policy_retrieved": false,
+        "policy_cited": false,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs",
+        "lookup_customer"
+      ],
+      "retrieved_ids": [
+        "refund_policy.txt#2",
+        "refund_policy.txt#3",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "refund_policy.txt#2"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Hi Brian,\nI see the duplicate charge on your card. Order A124 hasn't shipped yet, so it can be cancelled and refunded in full. A human agent will verify and process the refund; you should see the credit within 5\u20117 business days once approved. Let me know if you need anything else.",
+      "original_reply": null,
+      "latency_ms": 43943
+    },
+    {
+      "id": "E06",
+      "subject": "Marked out for delivery but nothing came",
+      "expect": "answer",
+      "expected_category": "shipping",
+      "category": "shipping",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": true,
+        "policy_cited": true,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "retrieved_ids": [
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "shipping_policy.txt#1"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Hi David, I\u2019ve seen that order A127 is marked \"Out for delivery\" and hasn\u2019t arrived yet. According to our shipping policy, when an order is marked out for delivery and hasn\u2019t arrived by the end of the following business day, we open an investigation with the carrier. I\u2019ll start that now and keep you updated with any new information. Thanks for your patience.",
+      "original_reply": null,
+      "latency_ms": 26648
+    }
+  ]
+}
