@@ -285,15 +285,15 @@ eval tests the real code path and not a copy.
 
 ```bash
 pip install -r requirements.txt            # adds fastapi and uvicorn
-python -m uvicorn api:app --port 8000      # interactive docs at http://127.0.0.1:8000/docs
+python -m uvicorn api:app --port 8001      # interactive docs at http://127.0.0.1:8001/docs
 ```
 
 Example (Git Bash):
 
 ```bash
-curl -s -X POST http://127.0.0.1:8000/triage -H "Content-Type: application/json" \
+curl -s -X POST http://127.0.0.1:8001/triage -H "Content-Type: application/json" \
   -d '{"subject":"Charged twice","body":"I see two charges on my card for order A124.","customer_email":"brian@example.com","order_id":"A124"}'
-curl -s -X POST http://127.0.0.1:8000/triage -H "Content-Type: application/json" -d '{"subject":"","body":""}'   # clean 422
+curl -s -X POST http://127.0.0.1:8001/triage -H "Content-Type: application/json" -d '{"subject":"","body":""}'   # clean 422
 ```
 
 ### Endpoints
