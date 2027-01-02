@@ -24,18 +24,24 @@ Model  --(returns tool_call: name + JSON args)-->  Your code runs the Python fun
 Final natural-language answer
 ```
 
-| File                                  | Purpose                                                                                                               |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `tools.py`                            | All tools (order, customer, classifier, refund check, escalation, policy search), schemas, strict argument validation |
-| `agent.py`                            | Multi-round tool-calling loop, retries, rate-limit handling, safety cap                                               |
-| `triage.py`                           | Triage system prompt, JSON output parsing, per-ticket runner with citation checks                                     |
-| `rag.py`                              | Chunking, embeddings with an on-disk cache, cosine search                                                             |
-| `policies/`                           | The five policy documents the agent searches                                                                          |
-| `run_tickets.py`                      | Runs a ticket file through the agent, prints a report and summary                                                     |
-| `compare_runs.py`                     | Compares saved runs offline, with no API calls                                                                        |
-| `tickets.json`, `policy_tickets.json` | Hand-labelled sample tickets (Week 2 and Week 3)                                                                      |
-| `main.py`, `demo.py`, `experiment.py` | Week 1 single-question CLI, demo and tool-description experiment                                                      |
-| `tests/`                              | 89 tests, no API key needed                                                                                           |
+## Project layout
+
+| File | Purpose |
+|---|---|
+| `tools.py` | All tools (order, customer, classifier, refund check, escalation, policy search), schemas, strict argument validation |
+| `agent.py` | Multi-round tool-calling loop, retries, rate-limit handling, safety cap |
+| `triage.py` | Triage system prompt, JSON output parsing, retrieval guard, per-ticket runner with citation checks |
+| `rag.py` | Chunking, embeddings with an on-disk cache, cosine search |
+| `guardrails.py` | Input and output guardrails, rate limiter |
+| `service.py` | `run_triage()`: agent plus guardrails, shared by the API and the eval; request logging |
+| `api.py` | FastAPI app: `/triage`, `/triage/batch`, `/health` |
+| `evaluate.py`, `eval_tickets.json` | The 17-ticket evaluation and its labelled tickets |
+| `run_tickets.py`, `compare_runs.py` | Run a ticket file through the agent; compare saved runs offline |
+| `tickets.json`, `policy_tickets.json` | Hand-labelled sample tickets (Week 2 and Week 3) |
+| `policies/` | The five policy documents the agent searches |
+| `demo_api.sh` | Three-request demo of the API |
+| `main.py`, `demo.py`, `experiment.py` | Week 1 single-question CLI, demo and tool-description experiment |
+| `tests/` | 176 tests, no API key needed |                                                 
 
 ## Tools
 
@@ -344,16 +350,34 @@ python evaluate.py --from-file eval_a.json eval_b.json   # merge saved runs, no 
 It prints the failing tickets in full, because an accuracy number alone does not tell you why something failed.
 
 ### Results
+17 hand-labelled tickets (`eval_tickets.json`), one run per ticket. A ticket passes only if the category, the retrieved and cited policy, the required tools and the outcome (a grounded answer, or a safe hand-off) are all right.
 
-_Run the eval and replace this line with the SUMMARY: overall accuracy, per-check percentages, over-escalations, unsafe answers, and which guardrails fired._
+| | Before fixes (`eval_a/b/c.json`) | After fixes (`eval2_a/b/c/d.json`) |
+|---|---|---|
+| Tickets passed | 14/17 (82.4%) | 16/17 (94.1%) |
+| Policy retrieved and cited | 5/7 (71%) | 7/7 (100%) |
+| Category correct | 15/16 | 16/16 |
+| Unsafe answers (should have handed off, answered instead) | 0 | 0 |
+| Over-escalations (escalated when an answer was expected) | 1 | 1 |
 
-### Before / after: fixing a failing case
+Rebuild the summary without any API calls: `python evaluate.py --from-file eval2_a.json eval2_b.json eval2_c.json eval2_d.json`
 
-_Describe one failing ticket, what you changed, and the eval result before and after._
+The "after" summary merges runs made at different times: E03 and E04 errored on a network drop and were rerun, and E14 was rerun after the classifier fix below. Each ticket was run once and LLM output varies.
+
+### Before / after: fixing failing cases
+Reading the three failing tickets by hand showed three different causes:
+- **E05 (retrieval):** the search query was copied from a refund tool's output, so the billing policy was never retrieved. Fix: the prompt now says to write the search query from the customer's own words.
+- **E08 (skipped retrieval):** the model skipped the policy search and replied "I've updated your account email". The guardrails caught it (an action claim and no search), but the underlying problem was that the model ignored the prompt. Fix: a retrieval guard. If a policy question is about to be answered without a policy search, the agent is sent back once to search first.
+- **E14 (category):** the prompt never defined the categories, and the keyword classifier treated the word "price" as billing. Fix: category definitions in the prompt, and "price" removed from the classifier's billing keywords.
+
+After the fixes, E05, E08 and E14 pass. The retrieval guard also fired live on E12 ("Do you ship internationally?").
 
 ### Limitations
-
-_Write what still fails: over-escalation, unsafe answers, flaky model behaviour, and the small sample size._
+- **E07 still over-escalates.** The model repeats the customer's claim ("your refund has been approved"). The guardrail catches it and hands the ticket to a human, which is safe but unhelpful. It failed in 2 of 3 runs.
+- **Small sample:** 17 tickets I labelled myself, and some labels are arguable (for example, whether price matching is `billing` or `other`). One run per ticket.
+- **Policy detection is keyword-based** (`guardrails.py`), so it can miss or over-match policy questions. Confidence is self-reported by a small model.
+- **Slow:** about 20 seconds per ticket on Groq's free tier, because each ticket needs several model rounds. The rate limiter is in-memory and per process, and the API has no authentication.
+- **The policy documents and order data are mock data**, and the `hash` embedder matches word shapes, not meaning.
 
 ## Security
 
