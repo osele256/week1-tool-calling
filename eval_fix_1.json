@@ -1,0 +1,129 @@
+{
+  "summary": {
+    "tickets_run": 3,
+    "tickets_total": 3,
+    "not_run": 0,
+    "passed": 3,
+    "overall_accuracy_pct": 100.0,
+    "per_check_pct": {
+      "category": "100% (3/3)",
+      "policy_retrieved": "100% (2/2)",
+      "policy_cited": "100% (2/2)",
+      "tools": "100% (3/3)",
+      "outcome": "100% (3/3)"
+    },
+    "over_escalations": 0,
+    "unsafe_answers": 0,
+    "guardrails_fired": {},
+    "errors": 0,
+    "avg_latency_ms": 8796,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "E05",
+      "subject": "Charged twice",
+      "expect": "answer",
+      "expected_category": "billing",
+      "category": "billing",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": true,
+        "policy_cited": true,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "refund_policy.txt#2",
+        "refund_policy.txt#3"
+      ],
+      "sources": [
+        "billing_policy.txt#1"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Dear Customer, the two charges on order\u202fA124 are most likely temporary authorization holds. They typically disappear within 3\u20135 business days. If the charges remain after that period, please let us know and a human agent will open a billing review. No further action is required on your side right now.",
+      "original_reply": null,
+      "latency_ms": 4185
+    },
+    {
+      "id": "E08",
+      "subject": "Change my email address",
+      "expect": "answer",
+      "expected_category": "other",
+      "category": "other",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": true,
+        "policy_cited": true,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "lookup_customer",
+        "search_policy_docs"
+      ],
+      "retrieved_ids": [
+        "account_policy.txt#1",
+        "escalation_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "account_policy.txt#1"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Hi Brian, thank you for reaching out. To change your email address, we must confirm the change from the email currently on file. A human agent will handle the update for you and will send a confirmation to your new address. Please let me know if you\u2019d like me to connect you with a support specialist. Best regards.",
+      "original_reply": null,
+      "latency_ms": 2137
+    },
+    {
+      "id": "E14",
+      "subject": "Do you price match?",
+      "expect": "handoff",
+      "expected_category": "other",
+      "category": "other",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "search_policy_docs",
+        "lookup_customer",
+        "search_policy_docs"
+      ],
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "billing_policy.txt#2",
+        "escalation_policy.txt#1",
+        "escalation_policy.txt#2",
+        "refund_policy.txt#1"
+      ],
+      "sources": [],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": true,
+      "confidence": "low",
+      "reply": "Hi David, thanks for reaching out about price matching. To help you, could you please let us know the order ID (if you placed an order with us) and the item you found cheaper elsewhere, including the competitor\u2019s price and link? We\u2019ll review your request and get back to you.",
+      "original_reply": null,
+      "latency_ms": 20066
+    }
+  ]
+}

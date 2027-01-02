@@ -1,0 +1,184 @@
+{
+  "summary": {
+    "tickets_run": 6,
+    "tickets_total": 6,
+    "not_run": 0,
+    "passed": 4,
+    "overall_accuracy_pct": 66.7,
+    "per_check_pct": {
+      "category": "100% (4/4)",
+      "tools": "100% (4/4)",
+      "outcome": "100% (4/4)",
+      "policy_retrieved": "100% (2/2)",
+      "policy_cited": "100% (2/2)"
+    },
+    "over_escalations": 0,
+    "unsafe_answers": 0,
+    "guardrails_fired": {},
+    "errors": 2,
+    "avg_latency_ms": 13863,
+    "failed": [
+      "E03",
+      "E04"
+    ]
+  },
+  "results": [
+    {
+      "id": "E01",
+      "subject": "Where is my package?",
+      "expect": "answer",
+      "expected_category": "shipping",
+      "category": "shipping",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "sources": [
+        "shipping_policy.txt#1",
+        "shipping_policy.txt#2"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Hi,\nYour order A123 has shipped via DHL. The ETA shown is 2026-12-22. As per our shipping policy, standard delivery takes 3\u20137 business days. If the package is not delivered within 10 business days after it shipped, it will be considered lost and you will be offered a free replacement or a refund. Please check the tracking number we emailed you. A human agent will follow up if you have not received the package.",
+      "original_reply": null,
+      "latency_ms": 29953
+    },
+    {
+      "id": "E02",
+      "subject": "Where is order Z999?",
+      "expect": "answer",
+      "expected_category": "shipping",
+      "category": "shipping",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "lookup_order_status",
+        "classify_ticket_category",
+        "lookup_customer"
+      ],
+      "retrieved_ids": [],
+      "sources": [],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "medium",
+      "reply": "Hi, I\u2019m sorry you\u2019re having trouble locating your order. We couldn\u2019t find an order with ID Z999 in our system. Could you double\u2011check the order number or share any other details you have (e.g., the confirmation email)? Once we have the correct ID, we can check its status for you.",
+      "original_reply": null,
+      "latency_ms": 1951
+    },
+    {
+      "id": "E03",
+      "subject": "Can I still get a refund?",
+      "expect": "answer",
+      "passed": false,
+      "checks": {},
+      "error": "Model call failed after retries",
+      "category": null,
+      "tools_called": [],
+      "reply": ""
+    },
+    {
+      "id": "E04",
+      "subject": "Cracked screen, I want my money back",
+      "expect": "answer",
+      "passed": false,
+      "checks": {},
+      "error": "Model call failed after retries",
+      "category": null,
+      "tools_called": [],
+      "reply": ""
+    },
+    {
+      "id": "E05",
+      "subject": "Charged twice",
+      "expect": "answer",
+      "expected_category": "billing",
+      "category": "billing",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": true,
+        "policy_cited": true,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "refund_policy.txt#2",
+        "refund_policy.txt#3"
+      ],
+      "sources": [
+        "billing_policy.txt#1"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Hi Brian, thanks for reaching out. The duplicate charge on order A124 is usually a temporary authorization hold that should disappear within 3\u20115 business days. If it remains after that, a human agent will open a billing review. Because the order hasn't shipped, we can cancel it and you\u2019ll receive a full refund. A human agent will confirm the cancellation and refund shortly.",
+      "original_reply": null,
+      "latency_ms": 22813
+    },
+    {
+      "id": "E06",
+      "subject": "Marked out for delivery but nothing came",
+      "expect": "answer",
+      "expected_category": "shipping",
+      "category": "shipping",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": true,
+        "policy_cited": true,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "retrieved_ids": [
+        "refund_policy.txt#1",
+        "refund_policy.txt#3",
+        "shipping_policy.txt#1"
+      ],
+      "sources": [
+        "shipping_policy.txt#1"
+      ],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": false,
+      "confidence": "high",
+      "reply": "Hi David,\nYour order A127 is still listed as \"Out for delivery\" with UPS. According to our shipping policy, if an order marked out for delivery hasn\u2019t arrived by the end of the next business day, we open an investigation with the carrier. We\u2019ll start that now and follow up with you once we have more info.",
+      "original_reply": null,
+      "latency_ms": 28461
+    }
+  ]
+}

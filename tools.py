@@ -40,7 +40,7 @@ def lookup_customer(email: str) -> dict:
 # Keyword rules (regex fragments, matched at the start of a word). Deliberately simple:
 # the interesting part this week is the MODEL deciding when to call the classifier.
 KEYWORDS = {
-    "billing": ["refund", "charg", "payment", "invoice", "money back", "billed", "fee", "price", "paid"],
+    "billing": ["refund", "charg", "payment", "invoice", "money back", "billed", "fee", "paid"],
     "bug": ["crash", "error", "bug", "broken", "not working", "doesn't work", "nothing happens",
             "does nothing", "glitch", "freez", "app\\b", "button", "checkout"],
     "shipping": ["package", "deliver", "shipping", "shipped", "tracking", "arrive", "where is",
@@ -140,7 +140,7 @@ TOOLS = [
                        "such as 'refund window for delivered orders'.",
         "parameters": {"type": "object",
                        "properties": {
-                           "query": {"type": "string", "description": "The policy question to look up"},
+                           "query": {"type": "string", "description": "The policy question to look up, in the customer's own words"},
                            "top_k": {"type": "integer", "description": "Passages to return, 1 to 5 (default 3)"}},
                        "required": ["query"]}}},
 ]

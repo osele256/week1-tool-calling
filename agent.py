@@ -114,7 +114,8 @@ def call_model(client, messages, model=MODEL, retries=3, tools=TOOLS):
     raise RuntimeError("Model call failed after retries")
 
 
-def run_agent(question, client=None, system=SYSTEM, tools=TOOLS, max_steps=5, verbose=False):
+def run_agent(question, client=None, system=SYSTEM, tools=TOOLS, max_steps=5, verbose=False,
+              before_final=None):
     """Keep calling the model and running its tools until it gives a plain answer.
 
     One loop iteration = one 'round': ask the model, and if it requested tools, run them
@@ -124,6 +125,7 @@ def run_agent(question, client=None, system=SYSTEM, tools=TOOLS, max_steps=5, ve
     messages = [{"role": "system", "content": system}, {"role": "user", "content": question}]
     result = AgentResult()
     nudged = False
+    hooked = False
     for step in range(1, max_steps + 1):
         result.steps = step
         response = call_model(client, messages, tools=tools)
@@ -140,6 +142,17 @@ def run_agent(question, client=None, system=SYSTEM, tools=TOOLS, max_steps=5, ve
                 messages.append({"role": "user",
                                  "content": "Your last message was empty. Reply now with your final answer only."})
                 continue
+            if before_final and not hooked:
+                # A caller-supplied check (e.g. "policy questions must search the policy docs first").
+                # If it returns a message, send it back to the model once and keep going.
+                nudge = before_final(result)
+                if nudge:
+                    hooked = True
+                    logger.info("[guard] asking the model to do a required step before answering")
+                    if (msg.content or "").strip():
+                        messages.append({"role": "assistant", "content": msg.content})
+                    messages.append({"role": "user", "content": nudge})
+                    continue
             result.answer = msg.content or ""
             return result
         messages.append({

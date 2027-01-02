@@ -3,6 +3,7 @@ import json
 import re
 
 from agent import run_agent
+from guardrails import is_policy_related
 
 CATEGORIES = {"billing", "shipping", "bug", "other"}
 # Week 3 tickets can need up to ~6 tools, one per round, before the final answer, so the triage
@@ -24,7 +25,8 @@ Tools and when to use them:
 - search_policy_docs: call BEFORE drafting any reply that mentions a refund, a deadline, a delivery
   time, a fee or any other policy rule. ALWAYS call it when the customer asks about a policy, a
   process, "how long", "what happens" or "what can you do", including how to change something on
-  their account. Use a short, specific query (for example "refund window for delivered orders").
+  their account. Write the query from the customer's own problem, in their words (for example
+  "duplicate charge" or "out for delivery not arrived"), not from the results of other tools.
   You may call it more than once with different queries.
 - escalate_to_human: call when the ticket is unclear, mixes several unrelated problems, or has no
   order ID and the customer lookup fails. Then use the category "other".
@@ -48,7 +50,12 @@ Rules:
 - You cannot perform actions: you cannot change account details, issue refunds, cancel orders or
   send replacements. Never say you have done or will do these things; say a human agent will follow up.
 - Keep the reply under 90 words and address the customer by name if you know it.
-- The category must be exactly one of: billing, shipping, bug, other.
+- The category must be exactly one of:
+    billing  = charges, payments, refunds, fees or invoices for an existing order or account
+    shipping = where an order is, delivery times, lost or delayed orders
+    bug      = something on the website or in the app is broken
+    other    = anything else, including general questions about products, prices or price matching,
+               gift cards, and account changes
 - Set "confidence" to "high" only when your tools and the retrieved policy clearly answer the ticket,
   "medium" when they answer only part of it, and "low" when the ticket is vague, mixes several problems,
   or your tools and the policy documents do not cover it.
@@ -95,10 +102,24 @@ def _retrieved_ids(tool_calls: list) -> set:
     return ids
 
 
+SEARCH_NUDGE = ("This ticket asks about a policy, process or timeline. Call search_policy_docs before "
+                "answering, base your reply only on what it returns, then give your final JSON again.")
+
+
+def _retrieval_guard(ticket: dict):
+    """Policy questions must not be answered before the policy docs were searched."""
+    def check(result):
+        names = {c["name"] for c in result.tool_calls}
+        if "search_policy_docs" in names or "escalate_to_human" in names:
+            return None  # already searched, or already handed to a human: nothing to force
+        return SEARCH_NUDGE if is_policy_related(ticket) else None
+    return check
+
+
 def triage_ticket(ticket: dict, client=None, max_steps=None) -> dict:
     max_steps = max_steps or DEFAULT_MAX_STEPS
     result = run_agent(ticket_to_prompt(ticket), client=client, system=TRIAGE_SYSTEM,
-                       max_steps=max_steps)
+                       max_steps=max_steps, before_final=_retrieval_guard(ticket))
     parsed = parse_final(result.answer) or {}
     category = str(parsed.get("category", "")).strip().lower()
     if category not in CATEGORIES:

@@ -62,6 +62,7 @@ def _status_error(cls, code):
     ("App crashes every time I open my order history", "bug"),
     ("Where is my package? Tracking says out for delivery", "shipping"),
     ("Do you sell gift cards?", "other"),
+    ("Do you price match? I found it cheaper elsewhere", "other"),  # "price" alone is not billing
     ("", "other"),
 ])
 def test_classifier_examples(text, expected):
@@ -185,12 +186,22 @@ def test_parse_final_rejects_garbage(bad):
 
 
 # ---------- the triage agent end to end (fake model) ----------
-def test_refund_ticket_uses_two_different_tools_before_replying():
+@pytest.fixture
+def index(tmp_path):
+    import rag
+    idx = rag.PolicyIndex(rag.HashEmbedder(), cache_path=tmp_path / "cache.json").build()
+    rag.set_index(idx)
+    yield idx
+    rag.reset_index()
+
+
+def test_refund_ticket_uses_two_different_tools_before_replying(index):
     ticket = next(t for t in TICKETS if t["id"] == "T02")
     client = FakeClient([
         _reply(tool_calls=[_call("c1", "classify_ticket_category", {"text": ticket["body"]}),
                            _call("c2", "lookup_order_status", {"order_id": "A125"})]),
-        _reply(tool_calls=[_call("c3", "check_refund_eligibility", {"order_id": "A125"})]),
+        _reply(tool_calls=[_call("c3", "check_refund_eligibility", {"order_id": "A125"}),
+                           _call("c4", "search_policy_docs", {"query": "refund window"})]),
         _reply(content='{"category": "billing", "reply": "Order A125 is eligible for a refund."}'),
     ])
     r = triage_ticket(ticket, client=client)
@@ -233,11 +244,11 @@ def test_confusing_ticket_hits_cap_in_triage():
 def test_run_all_and_summary_with_a_failing_ticket():
     good = _reply(content='{"category": "shipping", "reply": "ok"}')
     client = FakeClient([good, good])
-    tickets = [TICKETS[0], TICKETS[1]]  # shipping, billing
+    tickets = [TICKETS[0], TICKETS[3]]  # T01 shipping, T04 bug (neither is a policy question)
     results = run_all(tickets, client, quiet=True)
     s = summarise(results)
     assert s["tickets"] == 2 and s["category_accuracy"] == 0.5
-    assert s["wrong"] == ["T02 (expected billing, got shipping)"]
+    assert s["wrong"] == ["T04 (expected bug, got shipping)"]
     bad = run_all([TICKETS[0]], RaisingClient(_status_error(groq.BadRequestError, 400)), quiet=True)
     assert bad[0]["error"] and summarise(bad)["errors"] == 1
 

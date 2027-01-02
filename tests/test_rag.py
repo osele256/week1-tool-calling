@@ -237,7 +237,8 @@ def test_cannot_confirm_for_a_policy_that_does_not_exist(index):
 
 
 def test_cannot_confirm_as_string_and_bad_sources_shape(index):
-    ticket = POLICY_TICKETS[0]
+    ticket = {"id": "N1", "subject": "Hello", "body": "Hello there", "customer_email": "a@b.c",
+              "order_id": None, "expected_category": "billing"}  # not a policy question: no search nudge
     r = triage_ticket(ticket, client=FakeClient([
         _reply(content='{"category": "billing", "reply": "x", "sources": "refund_policy.txt#1", "cannot_confirm": "true"}')]))
     assert r["cannot_confirm"] is True and r["sources"] == ["refund_policy.txt#1"]

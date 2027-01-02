@@ -80,9 +80,10 @@ def test_policy_question_answered_without_searching_is_escalated():
     client = FakeClient([
         reply(tool_calls=[call("c1", "classify_ticket_category", {"text": "x"})]),
         final(category="other", reply_text="Just log in and change it in settings."),
+        final(category="other", reply_text="Just log in and change it in settings."),  # ignores the nudge
     ])
     r = run_triage(ticket("Change my email", "How do I change my email address?", None), client=client)
-    assert "policy_question_not_searched" in r["escalation_reasons"]
+    assert client.calls == 3 and "policy_question_not_searched" in r["escalation_reasons"]
 
 
 def test_unsupported_action_claim_is_escalated():
@@ -124,3 +125,40 @@ def test_log_request_writes_one_json_line_without_ticket_text(tmp_path):
 
 def test_logging_failure_never_breaks_a_request(tmp_path):
     log_request(tmp_path, ticket_id="T", status="ok")  # a directory cannot be opened as a file: must not raise
+
+
+# ---------- retrieval guard: a policy question cannot be answered before the docs were searched ----------
+def test_model_that_skips_the_search_is_sent_back_to_do_it(index):
+    client = FakeClient([
+        final(category="other", reply_text="Just log in and change it in settings."),     # skips the search
+        reply(tool_calls=[call("c1", "search_policy_docs", {"query": "change email address"})]),
+        final(category="other", reply_text="A human agent changes it after you confirm from your current email.",
+              sources=["account_policy.txt#1"]),
+    ])
+    r = run_triage(ticket("Change my email", "How do I change my email address?", None), client=client)
+    assert client.calls == 3 and r["retrieved"] and not r["escalated"]
+    assert "policy_question_not_searched" not in r["escalation_reasons"]
+    assert r["sources"] == ["account_policy.txt#1"] and "human agent" in r["reply"]
+
+
+def test_non_policy_tickets_are_never_nudged():
+    client = FakeClient([
+        reply(tool_calls=[call("c1", "lookup_order_status", {"order_id": "A123"})]),
+        final(category="shipping", reply_text="Your order A123 shipped via DHL."),
+    ])
+    r = run_triage(ticket(), client=client)
+    assert client.calls == 2 and not r["escalated"]
+
+
+def test_prompt_defines_categories_and_search_queries():
+    from triage import TRIAGE_SYSTEM
+    assert "price matching" in TRIAGE_SYSTEM and "in their words" in TRIAGE_SYSTEM
+
+
+def test_ticket_already_escalated_by_the_agent_is_not_sent_back_to_search():
+    client = FakeClient([
+        reply(tool_calls=[call("c1", "escalate_to_human", {"reason": "ticket is unclear"})]),
+        final(category="other", reply_text="A human agent will follow up.", confidence="low", cannot_confirm=True),
+    ])
+    r = run_triage(ticket("Charged?", "I think I was charged twice, not sure", None), client=client)
+    assert client.calls == 2 and r["escalated"] and "policy_question_not_searched" not in r["escalation_reasons"]

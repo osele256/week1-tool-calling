@@ -52,8 +52,9 @@ def check_output(ticket: dict, result: dict) -> list:
         reasons.append("safety_cap_hit")
     if not result.get("tools_called"):
         reasons.append("no_tools_used")  # an answer with no tool evidence is a guess
-    if is_policy_related(ticket) and not result.get("retrieved"):
-        reasons.append("policy_question_not_searched")
+    if (is_policy_related(ticket) and not result.get("retrieved")
+            and "escalate_to_human" not in result.get("tools_called", [])):
+        reasons.append("policy_question_not_searched")  # (an agent that already escalated is handing off)
     if result.get("unretrieved_citations"):
         reasons.append("fabricated_citation")
     if result.get("confidence") == "low" and not result.get("cannot_confirm"):

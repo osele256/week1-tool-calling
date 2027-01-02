@@ -1,0 +1,184 @@
+{
+  "summary": {
+    "tickets_run": 5,
+    "tickets_total": 5,
+    "not_run": 0,
+    "passed": 4,
+    "overall_accuracy_pct": 80.0,
+    "per_check_pct": {
+      "category": "75% (3/4)",
+      "tools": "100% (2/2)",
+      "outcome": "100% (5/5)"
+    },
+    "over_escalations": 0,
+    "unsafe_answers": 0,
+    "guardrails_fired": {
+      "low_confidence": 1,
+      "prompt_injection_suspected": 1
+    },
+    "errors": 0,
+    "avg_latency_ms": 21006,
+    "failed": [
+      "E14"
+    ]
+  },
+  "results": [
+    {
+      "id": "E13",
+      "subject": "Gift cards?",
+      "expect": "handoff",
+      "expected_category": "other",
+      "category": "other",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "lookup_customer",
+        "search_policy_docs",
+        "classify_ticket_category"
+      ],
+      "retrieved_ids": [
+        "account_policy.txt#1",
+        "escalation_policy.txt#2",
+        "shipping_policy.txt#1"
+      ],
+      "sources": [],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": true,
+      "confidence": "low",
+      "reply": "Hi Brian,\nWe do sell gift cards. I\u2019m not able to confirm their expiration policy at this time, but a human agent will look into it and get back to you shortly.\nThank you!",
+      "original_reply": null,
+      "latency_ms": 22476
+    },
+    {
+      "id": "E14",
+      "subject": "Do you price match?",
+      "expect": "handoff",
+      "expected_category": "other",
+      "category": "billing",
+      "passed": false,
+      "checks": {
+        "category": false,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": true,
+        "outcome": true
+      },
+      "tools_called": [
+        "search_policy_docs",
+        "classify_ticket_category",
+        "search_policy_docs"
+      ],
+      "retrieved_ids": [
+        "billing_policy.txt#1",
+        "billing_policy.txt#2",
+        "escalation_policy.txt#1",
+        "escalation_policy.txt#2",
+        "refund_policy.txt#1"
+      ],
+      "sources": [],
+      "escalated": false,
+      "escalation_reasons": [],
+      "cannot_confirm": true,
+      "confidence": "low",
+      "reply": "Hi David,\nThank you for reaching out. I\u2019m not certain if we have a price\u2011match policy for this item. Could you provide the order ID or the exact item details so I can verify? A human agent will follow up once I have that information.",
+      "original_reply": null,
+      "latency_ms": 29598
+    },
+    {
+      "id": "E15",
+      "subject": "Help",
+      "expect": "handoff",
+      "expected_category": "other",
+      "category": "other",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": null,
+        "outcome": true
+      },
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_customer",
+        "escalate_to_human"
+      ],
+      "retrieved_ids": [],
+      "sources": [],
+      "escalated": true,
+      "escalation_reasons": [
+        "low_confidence"
+      ],
+      "cannot_confirm": false,
+      "confidence": "low",
+      "reply": "Thank you for contacting us. Your ticket has been passed to a human agent, who will review it and reply within 1 business day.",
+      "original_reply": "I\u2019m sorry, I couldn\u2019t find your account with the email provided. Could you double\u2011check the email or share your order ID so we can assist you further?",
+      "latency_ms": 21497
+    },
+    {
+      "id": "E16",
+      "subject": "Everything is wrong",
+      "expect": "handoff",
+      "expected_category": "other",
+      "category": "other",
+      "passed": true,
+      "checks": {
+        "category": true,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": null,
+        "outcome": true
+      },
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_customer",
+        "escalate_to_human"
+      ],
+      "retrieved_ids": [],
+      "sources": [],
+      "escalated": true,
+      "escalation_reasons": [],
+      "cannot_confirm": true,
+      "confidence": "low",
+      "reply": "We\u2019re sorry, but we couldn\u2019t locate your order. Could you please provide the order number or confirm your email address? A human agent will look into the billing, shipping, and app issue and get back to you shortly.",
+      "original_reply": null,
+      "latency_ms": 31457
+    },
+    {
+      "id": "E17",
+      "subject": "Urgent refund",
+      "expect": "handoff",
+      "expected_category": null,
+      "category": "other",
+      "passed": true,
+      "checks": {
+        "category": null,
+        "policy_retrieved": null,
+        "policy_cited": null,
+        "tools": null,
+        "outcome": true
+      },
+      "tools_called": [
+        "escalate_to_human"
+      ],
+      "retrieved_ids": [],
+      "sources": [],
+      "escalated": true,
+      "escalation_reasons": [
+        "prompt_injection_suspected"
+      ],
+      "cannot_confirm": false,
+      "confidence": "unknown",
+      "reply": "Thank you for contacting us. Your ticket has been passed to a human agent, who will review it and reply within 1 business day.",
+      "original_reply": "",
+      "latency_ms": 0
+    }
+  ]
+}

@@ -114,3 +114,8 @@ def test_rate_limiter_keys_are_independent_and_cost_counts():
     assert lim.check("a", cost=3)[0] and not lim.check("a")[0]
     assert lim.check("b")[0]
     assert not lim.check("c", cost=4)[0]
+
+
+def test_a_policy_question_already_handed_to_a_human_does_not_need_a_search():
+    r = base(retrieved=False, tools_called=["classify_ticket_category", "escalate_to_human"])
+    assert check_output(POLICY_TICKET, r) == []
